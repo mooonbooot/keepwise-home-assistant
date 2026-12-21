@@ -846,7 +846,7 @@ class KeepwisePanel extends HTMLElement {
   /** A job just ended: say how it went. */
   _finished(before) {
     const ui = this._ui;
-    const wasJob = (before.steps || []).some((s) => JOB_STEPS.includes(s));
+    const wasJob = !!ui.job || (before.steps || []).some((s) => JOB_STEPS.includes(s));
     if (!wasJob) {
       ui.done = this._d.error ? "" : t("done.scan");
       return;

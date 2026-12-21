@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.14.5
+
+- Fix: the window could stay on "Working on it…" (spinner on "Save settings") after a cleanup had finished. The new calculation at the end of a cleanup replaced the cleanup's step list, so the panel no longer saw the end of the cleanup.
+
 ## 0.14.4
 
 - Fix: "Shrink database" did not shrink. Keepwise asked Home Assistant for `recorder.purge` with repack, but Home Assistant only repacks after its own purge rounds are all done, which can be much later or never during the run. Keepwise now runs the VACUUM itself inside the recorder, waits for it, and the log shows the file size before and after.

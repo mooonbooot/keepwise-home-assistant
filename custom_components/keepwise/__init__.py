@@ -245,10 +245,14 @@ async def _async_wait_for_recorder(hass: HomeAssistant) -> None:
 
 
 async def _async_run_analysis(
-    hass: HomeAssistant, data: KeepwiseData, exact: bool = False, notify: bool = False
+    hass: HomeAssistant, data: KeepwiseData, exact: bool = False, notify: bool = False, in_job: bool = False
 ) -> None:
-    """Scan the database. Notify when done: on the first scan and for scans started in the panel."""
-    data.steps = list(STEPS)
+    """Scan the database. Notify when done: on the first scan and for scans started in the panel.
+
+    in_job: the last part of a cleanup; its steps stay listed, so the panel still sees the cleanup.
+    """
+    if not in_job:
+        data.steps = list(STEPS)
     data.step = None
     data.fraction = 0.0
     try:
@@ -575,7 +579,7 @@ async def _async_apply_job(
         await _async_save_state(data)
         _notify_cleanup(hass, data.last_cleanup)
         return
-    await _async_run_analysis(hass, data)
+    await _async_run_analysis(hass, data, in_job=True)
     if summary["shrunk"] and data.analysis:
         freed = max(freed, file_before - data.analysis["file_bytes"])
     summary.update({"started_at": data.started_at, "finished_at": time.time(), "freed_bytes": int(freed), "log": log})
