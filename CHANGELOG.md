@@ -1,5 +1,46 @@
 # Changelog
 
+## 0.14.5
+
+- Fix: the window could stay on "Working on it…" (spinner on "Save settings") after a cleanup had finished. The new calculation at the end of a cleanup replaced the cleanup's step list, so the panel no longer saw the end of the cleanup.
+
+## 0.14.4
+
+- Fix: "Shrink database" did not shrink. Keepwise asked Home Assistant for `recorder.purge` with repack, but Home Assistant only repacks after its own purge rounds are all done, which can be much later or never during the run. Keepwise now runs the VACUUM itself inside the recorder, waits for it, and the log shows the file size before and after.
+
+## 0.14.3
+
+- An interrupted cleanup can be finished. Each scan counts, in the database itself, what the saved durations say should already be gone. If that is a noticeable amount, a notice says so, the preview shows the smaller database, and Apply offers "Finish the last cleanup". Before, the panel assumed the database already matched the saved settings and offered nothing to apply.
+
+## 0.14.2
+
+- Fast delete goes through the database file once, in order, and removes everything due on the way (orphaned data in one pass, older history of all durations in one pass). Before, it deleted entity by entity, and because the entries of one entity are spread over the whole file, almost every entry meant another spot on the disk. It also uses a larger SQLite cache while it runs.
+
+## 0.14.1
+
+- While deleting, the window shows how much data is gone so far (GB with three decimals, estimated from the entries) and a small live log below: which entities lost how many entries (fast delete), or how many entries Home Assistant deleted since the last look.
+
+## 0.14.0
+
+- Deleting no longer stops after an hour. Keepwise waits as long as rows keep disappearing and gives up only after about 10 minutes without progress.
+- Apply deletes everything first (orphaned data, older history and long-term values) and shrinks only afterwards. If deleting is not complete, shrinking is skipped instead of failing.
+- New "Fast delete" switch in the window (off by default): deletes orphaned data and older history in large batches with Keepwise's own recorder task instead of Home Assistant's slow rounds. The nightly cleanup always uses Home Assistant's own way.
+- Progress is weighted by the amount of data per step, shows two decimals and how many entries are left, and the time left appears only after a few minutes and moves smoothly.
+- Window: "Save settings" no longer mentions purge_keep_days, "Set nightly cleanup" has a gear, delete steps a trash can, the no-backup row has the checkbox on the left and is yellow, and a "Good to know" box explains that it runs in the background.
+- Restart is the last step, highlighted as yours, with "Restart now" and "Later". After the restart Keepwise checks the value and says the settings are active (notification and panel).
+- A status line shows the last nightly cleanup with its result and its log.
+- While scanning, a banner explains what Keepwise is doing, and the ring says "Reading your database…".
+- A failed cleanup is no longer shown as "The scan failed".
+- Without shrink, the window and the log explain that the file keeps its size because SQLite reuses the freed space.
+
+## 0.13.2
+
+- Fix: Keepwise now takes over the recorder section when `configuration.yaml` also has packages. A top-level `recorder:` after an empty line was mistaken for one inside a package, so purge_keep_days was never set.
+- Window after Apply: a progress bar with percent and time left, and "Save settings" as the first step (it says when a restart is needed). Reopened windows name every step the same way.
+- The bar shows a spinner and the progress while a cleanup runs, and says that a notification follows. Afterwards it shows the result or the error, with "Show log".
+- "Show log" (also in the ⋯ menu) lists what the last cleanup did, step by step, including history the recorder is still deleting in the background.
+- One notification when a cleanup started in the panel ends, and at night only when it fails. The old "leftover data deleted" notification is gone.
+
 ## 0.13.1
 
 - Orphaned data can be cleaned up while some integrations are not loaded (for example because their server is switched off). Their entities stay in the entity registry, so they never count as orphaned and are never deleted.

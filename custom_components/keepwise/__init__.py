@@ -10,8 +10,10 @@ task inside the recorder. purge_keep_days is managed in keepwise_recorder.yaml.
 from __future__ import annotations
 
 import asyncio
+from collections import deque
 from functools import partial
 import logging
+import math
 from pathlib import Path
 import shutil
 import time
@@ -33,10 +35,20 @@ from homeassistant.util import dt as dt_util
 
 from . import recorder_access, recorder_config
 from .analysis import FORMAT_VERSION, STEPS, Analysis, analyze, count_states
-from .cleanup import REPACK_MIN_BYTES, REPACK_MIN_SHARE, async_cleanup, async_repack
+from .cleanup import (
+    REPACK_MIN_BYTES,
+    REPACK_MIN_SHARE,
+    async_cleanup,
+    async_due,
+    durations_key,
+    async_repack,
+    batch_notes,
+    poll_notes,
+    wait_while_deleting,
+)
 from .const import (
     ANALYSIS_MAX_AGE,
-    DELETE_TIMEOUT,
+    DELETE_STALL,
     DOMAIN,
     PANEL_ELEMENT,
     PANEL_ICON,
@@ -81,6 +93,19 @@ class KeepwiseData:
         self.config_state: str | None = None
         self.config_reason = ""
         self.required_keep_days: int | None = None
+        # Raw value rows still to delete in the running step (shown in the panel).
+        self.rows_left: int | None = None
+        # A new purge_keep_days waits for a restart; checked again after the next start.
+        self.awaiting_restart = False
+        # When the new purge_keep_days was found active after a restart (shown once).
+        self.settings_active_at: float | None = None
+        self.last_nightly: dict[str, Any] | None = None
+        # What the running job did lately, for the live log in the panel.
+        self.events: deque[dict[str, Any]] = deque(maxlen=80)
+        self.rows_total: int | None = None
+
+    def note(self, text: str) -> None:
+        self.events.append({"t": time.time(), "x": text})
 
     @property
     def running(self) -> bool:
@@ -92,6 +117,9 @@ class KeepwiseData:
         self.error = None
         self.step = None
         self.fraction = 0.0
+        self.rows_left = None
+        self.rows_total = None
+        self.events.clear()
         self.task = hass.async_create_background_task(job, name)
 
 
@@ -141,6 +169,7 @@ async def _async_take_over_config(hass: HomeAssistant, data: KeepwiseData) -> No
     if data.config_state == "manual":
         _LOGGER.warning("Keepwise cannot manage the recorder settings: %s", data.config_reason)
     await _async_sync_keep_days(hass, data)
+    await _async_check_restart(hass, data)
 
 
 async def _async_sync_keep_days(hass: HomeAssistant, data: KeepwiseData) -> None:
@@ -170,6 +199,36 @@ async def _async_sync_keep_days(hass: HomeAssistant, data: KeepwiseData) -> None
         ir.async_delete_issue(hass, DOMAIN, "keep_days_manual")
 
 
+async def _async_save_state(data: KeepwiseData) -> None:
+    await data.state_store.async_save(
+        {
+            "last_cleanup": data.last_cleanup,
+            "awaiting_restart": data.awaiting_restart,
+            "settings_active_at": data.settings_active_at,
+            "last_nightly": data.last_nightly,
+        }
+    )
+
+
+async def _async_check_restart(hass: HomeAssistant, data: KeepwiseData) -> None:
+    """Remember a pending restart; after it, say once that the new value is active."""
+    needed = _restart_needed(hass, data)
+    if needed and not data.awaiting_restart:
+        data.awaiting_restart = True
+        await _async_save_state(data)
+    elif not needed and data.awaiting_restart and data.required_keep_days is not None:
+        data.awaiting_restart = False
+        data.settings_active_at = time.time()
+        await _async_save_state(data)
+        persistent_notification.async_create(
+            hass,
+            "Home Assistant has restarted and uses your new settings. "
+            "Keepwise trims your history to your durations each night.",
+            title="Keepwise: settings are active",
+            notification_id="keepwise_restart",
+        )
+
+
 def _restart_needed(hass: HomeAssistant, data: KeepwiseData) -> bool:
     running = recorder_access.keep_days(hass)
     return data.required_keep_days is not None and running is not None and int(running) != data.required_keep_days
@@ -186,10 +245,14 @@ async def _async_wait_for_recorder(hass: HomeAssistant) -> None:
 
 
 async def _async_run_analysis(
-    hass: HomeAssistant, data: KeepwiseData, exact: bool = False, notify: bool = False
+    hass: HomeAssistant, data: KeepwiseData, exact: bool = False, notify: bool = False, in_job: bool = False
 ) -> None:
-    """Scan the database. Notify when done: on the first scan and for scans started in the panel."""
-    data.steps = list(STEPS)
+    """Scan the database. Notify when done: on the first scan and for scans started in the panel.
+
+    in_job: the last part of a cleanup; its steps stay listed, so the panel still sees the cleanup.
+    """
+    if not in_job:
+        data.steps = list(STEPS)
     data.step = None
     data.fraction = 0.0
     try:
@@ -223,6 +286,10 @@ async def _async_run_analysis(
         for item in result["unused"]:
             item["energy"] = item["entity_id"] in energy
             item["dashboard"] = item["entity_id"] in on_dashboards
+        if data.settings_saved:
+            # What the saved durations still have to delete (after an interrupted cleanup).
+            data.step = "forecast"
+            result["due"] = await async_due(hass, data.settings, result)
         first = data.analysis is None
         data.analysis = result
         await data.store.async_save(result)
@@ -241,41 +308,64 @@ async def _async_run_analysis(
 # ----- Saving and cleaning up -----
 
 
-async def _async_delete_entities(hass: HomeAssistant, data: KeepwiseData, entity_ids: list[str]) -> int:
-    """Delete all history of entities that no longer exist. Returns raw rows left over.
+async def _async_delete_entities(hass: HomeAssistant, data: KeepwiseData, entity_ids: list[str], fast: bool) -> int:
+    """Delete all history of entities that no longer exist, completely. Returns raw rows left.
 
-    Uses Home Assistant's own tools: recorder.purge_entities for raw values and the
-    recorder's clear_statistics for long-term values.
+    fast: in large rounds inside the recorder; otherwise with recorder.purge_entities,
+    which deletes in small rounds. Long-term values go with the recorder's clear_statistics.
     """
     db_path = recorder_access.sqlite_path(hass)
     if db_path is None:
         raise RuntimeError("not_sqlite")
     instance = recorder_access.recorder(hass)
     total = await hass.async_add_executor_job(count_states, db_path, entity_ids)
-    _LOGGER.info("Keepwise deletes leftover data of %d entities: %s", len(entity_ids), ", ".join(entity_ids))
-    await hass.services.async_call(
-        "recorder", "purge_entities", {"entity_id": entity_ids, "keep_days": 0}, blocking=True
-    )
-    # The recorder deletes in batches and queues itself again until done.
-    deadline = time.monotonic() + DELETE_TIMEOUT
+    data.rows_left = data.rows_total = total
+    _LOGGER.info("Keepwise deletes orphaned data of %d entities (%d rows)", len(entity_ids), total)
+    data.note(f"Orphaned data: {len(entity_ids):,} entities, {total:,} entries")
+
+    def _left(left: int) -> None:
+        data.rows_left = left
+        data.fraction = 0.95 * (1 - left / total) if total else 0.95
+
     left = total
-    while True:
+    if fast and recorder_access.fast_delete_available():
+        data.note("Fast delete: going through the database file in order")
+        gone = 0
+
+        def _round(result: dict, _share: float) -> None:
+            nonlocal gone
+            gone += result["deleted"]
+            _left(max(0, total - gone))
+            if result["deleted"]:
+                batch_notes(data.note, result["per_entity"], max(0, total - gone))
+
+        await recorder_access.sweep_all(hass, dict.fromkeys(entity_ids, math.inf), _round)
+        left = 0
+    else:
+        await hass.services.async_call(
+            "recorder", "purge_entities", {"entity_id": entity_ids, "keep_days": 0}, blocking=True
+        )
         await instance.async_block_till_done()
-        left = await hass.async_add_executor_job(count_states, db_path, entity_ids)
-        data.fraction = 0.9 * (1 - left / total) if total else 0.9
-        if left == 0 or time.monotonic() > deadline:
-            break
-        await asyncio.sleep(2)
+        data.note("Home Assistant deletes them now, in its own small rounds")
+
+        async def _count() -> int:
+            return await hass.async_add_executor_job(count_states, db_path, entity_ids)
+
+        first = await _count()
+        tell = poll_notes(data.note, first)
+
+        def _on(left: int) -> None:
+            _left(left)
+            tell(left)
+
+        left = await wait_while_deleting(_count, first, _on)
+        if left:
+            data.note(f"No progress for {DELETE_STALL // 60} minutes: {left:,} entries stay for now")
+    data.note("Deleting their long-term values")
     instance.async_clear_statistics(entity_ids)
     await instance.async_block_till_done()
     data.fraction = 1.0
-    persistent_notification.async_create(
-        hass,
-        f"Keepwise deleted the history of {len(entity_ids)} entities that no longer exist:\n\n"
-        + "\n".join(f"- {entity_id}" for entity_id in entity_ids),
-        title="Keepwise: leftover data deleted",
-        notification_id="keepwise_deleted",
-    )
+    data.rows_left = None
     return left
 
 
@@ -384,6 +474,8 @@ async def _async_apply_job(
     durations: bool = True,
     shrink: bool | None = None,
     nightly: bool = False,
+    settings_log: dict | None = None,
+    fast: bool = False,
 ) -> None:
     """Delete old backups, back up, delete leftover data, apply durations, shrink, calculate again.
 
@@ -404,61 +496,135 @@ async def _async_apply_job(
     file_before = analysis.get("file_bytes", 0)
     freed = 0
     summary: dict[str, Any] = {"nightly": nightly}
+    # What was done, step by step, for the log in the panel.
+    log: list[dict[str, Any]] = [{"step": "settings", "ok": True, **settings_log}] if settings_log else []
+    incomplete = False
     try:
         await _async_wait_for_recorder(hass)
         if delete_backups and local_agent:
             data.step = "old_backups"
+            data.note(f"Deleting {len(delete_backups)} old backups")
             await _async_delete_old_backups(hass, delete_backups, local_agent)
+            log.append({"step": "old_backups", "ok": True, "count": len(delete_backups)})
         if backup_to:
             data.step = "backup"
+            data.note("Backing up Home Assistant with its database")
             try:
                 await _async_backup_with_database(hass, backup_to)
             except Exception as err:
                 raise RuntimeError(f"backup_failed:{err}") from err
+            log.append({"step": "backup", "ok": True, "agent": backup_to})
+            data.note("Backup done")
         if leftover_ids:
             data.step, data.fraction = "delete", 0.0
             by_id = {u["entity_id"]: u for u in analysis.get("unused", [])}
-            left = await _async_delete_entities(hass, data, leftover_ids)
+            left = await _async_delete_entities(hass, data, leftover_ids, fast)
             freed += sum(by_id.get(e, {}).get("bytes", 0) for e in leftover_ids)
             summary["leftover_entities"] = len(leftover_ids)
-            if left:
-                _LOGGER.warning("Keepwise: %d raw entries were not deleted within the time limit", left)
+            incomplete = incomplete or bool(left)
+            log.append({"step": "delete", "ok": True, "entities": len(leftover_ids), "rows_left": left})
         if durations:
             data.step, data.fraction = "cleanup", 0.0
 
             def _progress(fraction: float) -> None:
                 data.fraction = fraction
 
-            result = await async_cleanup(hass, data.settings, data.analysis, _progress)
+            def _rows(left: int) -> None:
+                data.rows_left = left
+
+            def _total(total: int) -> None:
+                data.rows_total = total
+
+            result = await async_cleanup(
+                hass, data.settings, data.analysis, _progress, fast=fast, rows_left=_rows, note=data.note, rows_total=_total
+            )
+            data.rows_left = None
+            incomplete = incomplete or bool(result["raw_rows_left"])
             freed += result["freed_bytes"]
             summary.update({k: v for k, v in result.items() if k != "freed_bytes"})
+            log.append({"step": "cleanup", "ok": True, **{k: v for k, v in result.items() if k not in ("freed_bytes", "finished_at")}})
+            if result["raw_rows_left"]:
+                _LOGGER.warning("Keepwise: %d raw entries are still being deleted by the recorder", result["raw_rows_left"])
         used = analysis.get("used_bytes", 0)
         asked = shrink is True
         if shrink is None:
             shrink = freed >= REPACK_MIN_BYTES or (used and freed >= REPACK_MIN_SHARE * used)
         summary["shrunk"] = False
-        if shrink and (asked or freed > 0 or analysis.get("free_in_file_bytes", 0) > 0):
+        if shrink and incomplete:
+            # Shrinking now would copy data that is about to go: skip it, it is not an error.
+            log.append({"step": "shrink", "ok": False, "skipped": "not_done"})
+        elif shrink and (asked or freed > 0 or analysis.get("free_in_file_bytes", 0) > 0):
             data.step, data.fraction = "shrink", 0.0
             expected = max(0, used - freed)
-            if await async_repack(hass, expected):
-                await recorder_access.recorder(hass).async_block_till_done()
+            data.note("Shrinking the database file (SQLite VACUUM); this can take a while")
+            sizes = await async_repack(hass, expected)
+            if sizes is not None:
                 summary["shrunk"] = True
+                log.append({"step": "shrink", "ok": True, **sizes})
+                data.note(f"Database file: {sizes['from'] / 1e9:.2f} GB → {sizes['to'] / 1e9:.2f} GB")
             elif asked:
                 raise RuntimeError("shrink_no_room")
+            else:
+                log.append({"step": "shrink", "ok": False, "skipped": "no_room"})
     except Exception as err:  # noqa: BLE001 - shown in the panel
         _LOGGER.exception("Keepwise cleanup failed")
-        data.error = str(err)
-        data.last_cleanup = {"finished_at": time.time(), "error": str(err), "step": data.step, "nightly": nightly}
-        await data.state_store.async_save({"last_cleanup": data.last_cleanup})
+        data.rows_left = None
+        log.append({"step": data.step, "ok": False, "error": str(err)})
+        data.last_cleanup = {
+            "started_at": data.started_at, "finished_at": time.time(), "error": str(err),
+            "step": data.step, "nightly": nightly, "log": log,
+        }
+        if nightly:
+            data.last_nightly = data.last_cleanup
+        await _async_save_state(data)
+        _notify_cleanup(hass, data.last_cleanup)
         return
-    data.started_at = time.time()
-    await _async_run_analysis(hass, data)
+    await _async_run_analysis(hass, data, in_job=True)
     if summary["shrunk"] and data.analysis:
         freed = max(freed, file_before - data.analysis["file_bytes"])
-    summary.update({"finished_at": time.time(), "freed_bytes": int(freed)})
+    summary.update({"started_at": data.started_at, "finished_at": time.time(), "freed_bytes": int(freed), "log": log})
     data.last_cleanup = summary
-    await data.state_store.async_save({"last_cleanup": summary})
-    _LOGGER.info("Keepwise cleanup: %s", summary)
+    if nightly:
+        data.last_nightly = summary
+    await _async_save_state(data)
+    _LOGGER.info("Keepwise cleanup: %s", {k: v for k, v in summary.items() if k != "log"})
+    if not nightly:
+        _notify_cleanup(hass, summary)
+
+
+_ERROR_TEXTS = {
+    "shrink_no_room": "There was not enough free space to shrink the database.",
+    "backup_failed": "The backup failed, so nothing was deleted.",
+    "delete_backup_failed": "An old backup could not be deleted.",
+}
+_STEP_NAMES = {
+    "old_backups": "Delete old backups",
+    "backup": "Back up",
+    "delete": "Delete orphaned data",
+    "cleanup": "Delete older history",
+    "shrink": "Shrink database",
+}
+
+
+def _notify_cleanup(hass: HomeAssistant, last: dict) -> None:
+    """Tell how a cleanup went: always after one started in the panel, at night only if it failed."""
+    if error := last.get("error"):
+        reason = _ERROR_TEXTS.get(error.split(":")[0], error)
+        step = _STEP_NAMES.get(last.get("step") or "", "")
+        message = f"{step + ': ' if step else ''}{reason} Steps after this one were skipped."
+        title = "Keepwise: cleanup failed"
+    else:
+        freed = last.get("freed_bytes", 0)
+        message = f"About {freed / 1e9:.1f} GB freed." if freed >= 1e8 else "Your settings are applied."
+        if any(step.get("skipped") == "not_done" for step in last.get("log", [])):
+            message += " Not everything could be deleted yet, so the database was not shrunk. The nightly cleanup continues."
+        title = "Keepwise: cleanup finished"
+    persistent_notification.async_create(
+        hass,
+        f"{message}\n\nOpen [Keepwise](/keepwise) and choose Show log to see every step.",
+        title=title,
+        notification_id="keepwise_cleanup",
+    )
 
 
 # ----- Websocket commands -----
@@ -475,12 +641,23 @@ def _current_settings(hass: HomeAssistant, data: KeepwiseData) -> dict:
     return settings
 
 
+def _due(data: KeepwiseData) -> dict | None:
+    """Rows the saved durations still have to delete, if the last scan counted them for these settings."""
+    due = (data.analysis or {}).get("due")
+    if not due or not data.settings_saved or due.get("for") != durations_key(data.settings):
+        return None
+    return {"raw_rows": due["raw_rows"], "long_term_rows": due["long_term_rows"]}
+
+
 def _progress(data: KeepwiseData) -> dict:
     return {
         "running": data.running,
         "running_since": data.started_at if data.running else None,
         "step": data.step if data.running else None,
         "fraction": data.fraction if data.running else None,
+        "rows_left": data.rows_left if data.running else None,
+        "rows_total": data.rows_total if data.running else None,
+        "events": list(data.events)[-50:] if data.running else [],
         "steps": data.steps,
         "now": time.time(),
         "error": data.error,
@@ -506,6 +683,8 @@ async def ws_overview(hass: HomeAssistant, connection: websocket_api.ActiveConne
             **_progress(data),
             "version": data.version,
             "analysis": data.analysis,
+            # Still to delete for the saved durations, if the last scan counted it for them.
+            "due": _due(data),
             "disk": disk,
             "settings": _current_settings(hass, data),
             "settings_saved": data.settings_saved,
@@ -515,6 +694,8 @@ async def ws_overview(hass: HomeAssistant, connection: websocket_api.ActiveConne
             "required_keep_days": data.required_keep_days,
             "restart_needed": _restart_needed(hass, data),
             "last_cleanup": data.last_cleanup,
+            "settings_active_at": data.settings_active_at,
+            "last_nightly": data.last_nightly,
             "nightly_at": f"{NIGHTLY_HOUR:02d}:{NIGHTLY_MINUTE:02d}",
         },
     )
@@ -568,6 +749,8 @@ def ws_analyze(hass: HomeAssistant, connection: websocket_api.ActiveConnection, 
         vol.Optional("backup_to"): vol.Any(str, None),
         vol.Optional("delete_backups", default=list): [str],
         vol.Optional("shrink"): bool,
+        # Delete in large rounds inside the recorder instead of Home Assistant's purge.
+        vol.Optional("fast_delete", default=False): bool,
         vol.Optional("leftover_ids", default=list): [str],
     }
 )
@@ -618,6 +801,7 @@ async def ws_save(hass: HomeAssistant, connection: websocket_api.ActiveConnectio
     data.settings_saved = True
     await data.settings_store.async_save(settings)
     await _async_sync_keep_days(hass, data)
+    await _async_check_restart(hass, data)
     if msg["clean_up"]:
         data.start(
             hass,
@@ -629,6 +813,12 @@ async def ws_save(hass: HomeAssistant, connection: websocket_api.ActiveConnectio
                 local_agent=info["local_agent"],
                 leftover_ids=leftover_ids,
                 shrink=msg.get("shrink", False),
+                settings_log={
+                    "keep_days": data.required_keep_days,
+                    "managed": data.config_state == "managed",
+                    "restart": _restart_needed(hass, data),
+                },
+                fast=msg["fast_delete"],
             ),
             "keepwise_cleanup",
         )
@@ -680,6 +870,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: KeepwiseConfigEntry) -> 
             _LOGGER.warning("Keepwise settings could not be read, using defaults")
     if stored_state := await data.state_store.async_load():
         data.last_cleanup = stored_state.get("last_cleanup")
+        data.awaiting_restart = bool(stored_state.get("awaiting_restart"))
+        data.settings_active_at = stored_state.get("settings_active_at")
+        data.last_nightly = stored_state.get("last_nightly")
     entry.runtime_data = data
 
     await panel_custom.async_register_panel(

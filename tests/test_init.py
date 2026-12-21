@@ -96,6 +96,110 @@ async def test_setup_and_overview(recorder_mock, hass: HomeAssistant, hass_ws_cl
     assert "keepwise.settings" not in hass_storage
 
 
+async def test_fast_delete_unused(recorder_mock, hass: HomeAssistant, hass_ws_client) -> None:
+    """Fast delete removes all rows of orphaned entities inside the recorder, keeps the rest."""
+    for value in ("1", "2", "3"):
+        hass.states.async_set("sensor.gone", value, {"unit_of_measurement": "W"})
+    hass.states.async_set("sensor.kept", "3")
+    await async_wait_recording_done(hass)
+    hass.states.async_remove("sensor.gone")
+    await async_wait_recording_done(hass)
+
+    entry = MockConfigEntry(domain="keepwise", title="Keepwise")
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    data = entry.runtime_data
+    await data.task
+
+    client = await hass_ws_client(hass)
+    keep = {"raw_days": 10, "long_term_days": 0}
+    await client.send_json({"id": 2, "type": "keepwise/save", "settings": keep, "clean_up": True,
+                            "leftover_ids": ["sensor.gone"], "fast_delete": True})
+    msg = await client.receive_json()
+    assert msg["success"], msg
+    await data.task
+    await async_wait_recording_done(hass)
+
+    def _rows() -> dict:
+        import sqlite3
+
+        con = sqlite3.connect(hass.data["recorder_instance"].db_url.removeprefix("sqlite:///"))
+        rows = dict(con.execute(
+            "SELECT m.entity_id, count(s.state_id) FROM states_meta m LEFT JOIN states s ON s.metadata_id = m.metadata_id "
+            "GROUP BY m.entity_id"
+        ).fetchall())
+        con.close()
+        return rows
+
+    rows = await hass.async_add_executor_job(_rows)
+    assert "sensor.gone" not in rows  # its rows and its states_meta entry are gone
+    assert rows.get("sensor.kept", 0) >= 1
+    log = data.last_cleanup["log"]
+    assert log[1]["step"] == "delete" and log[1]["rows_left"] == 0 and log[1]["ok"]
+    # The live log named the entity and what it deleted.
+    assert any(e["x"].startswith("sensor.gone: ") for e in data.events)
+
+
+async def test_fast_delete_history(recorder_mock, hass: HomeAssistant, hass_ws_client) -> None:
+    """Fast delete goes through the file in order and removes only rows older than the duration."""
+    for value in ("1", "2", "3"):
+        hass.states.async_set("sensor.old", value)
+        hass.states.async_set("sensor.new", value)
+    await async_wait_recording_done(hass)
+    db = hass.data["recorder_instance"].db_url.removeprefix("sqlite:///")
+
+    def _backdate() -> None:
+        import sqlite3
+
+        con = sqlite3.connect(db)
+        con.execute(
+            "UPDATE states SET last_updated_ts = last_updated_ts - 40 * 86400 WHERE metadata_id = "
+            "(SELECT metadata_id FROM states_meta WHERE entity_id = 'sensor.old') AND state != '3'"
+        )
+        con.commit()
+        con.close()
+
+    await hass.async_add_executor_job(_backdate)
+
+    entry = MockConfigEntry(domain="keepwise", title="Keepwise")
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    data = entry.runtime_data
+    await data.task
+
+    client = await hass_ws_client(hass)
+    await client.send_json({"id": 2, "type": "keepwise/save", "settings": {"raw_days": 5, "long_term_days": 0},
+                            "clean_up": True, "fast_delete": True, "shrink": True})
+    msg = await client.receive_json()
+    assert msg["success"], msg
+    await data.task
+    await async_wait_recording_done(hass)
+
+    def _states() -> dict:
+        import sqlite3
+
+        con = sqlite3.connect(db)
+        rows = {}
+        for entity_id, state in con.execute(
+            "SELECT m.entity_id, s.state FROM states s JOIN states_meta m ON s.metadata_id = m.metadata_id"
+        ):
+            rows.setdefault(entity_id, []).append(state)
+        con.close()
+        return rows
+
+    rows = await hass.async_add_executor_job(_states)
+    assert rows["sensor.old"] == ["3"]  # the two backdated values are gone
+    assert sorted(rows["sensor.new"]) == ["1", "2", "3"]
+    cleanup = next(e for e in data.last_cleanup["log"] if e["step"] == "cleanup")
+    assert cleanup["raw_rows"] == 2 and cleanup["raw_rows_left"] == 0 and cleanup["fast"]
+    # Shrinking runs VACUUM itself and waits for it, then reports the file sizes.
+    shrink = next(e for e in data.last_cleanup["log"] if e["step"] == "shrink")
+    assert shrink["ok"] and 0 < shrink["to"] <= shrink["from"]
+    assert data.last_cleanup["shrunk"]
+
+
 async def test_delete_unused(recorder_mock, hass: HomeAssistant, hass_ws_client) -> None:
     hass.states.async_set("sensor.gone", "1")
     hass.states.async_set("sensor.gone", "2")
@@ -123,6 +227,9 @@ async def test_delete_unused(recorder_mock, hass: HomeAssistant, hass_ws_client)
     await data.task
     assert data.error is None
     assert data.last_cleanup["leftover_entities"] == 1
+    log = data.last_cleanup["log"]
+    assert [e["step"] for e in log] == ["settings", "delete", "cleanup"]
+    assert all(e["ok"] for e in log) and log[1]["entities"] == 1 and log[1]["rows_left"] == 0
     assert "sensor.gone" not in [u["entity_id"] for u in data.analysis["unused"]]
     assert data.analysis["entities"].get("sensor.kept")
 
@@ -198,7 +305,7 @@ async def test_diagnostics(recorder_mock, hass: HomeAssistant) -> None:
     from custom_components.keepwise.diagnostics import async_get_config_entry_diagnostics
 
     result = await async_get_config_entry_diagnostics(hass, entry)
-    assert result["version"] == "0.13.1"
+    assert result["version"] == "0.14.5"
     assert "entities" not in result["analysis"] and "unused" not in result["analysis"]
     assert "db_path" not in result["recorder"]
 
@@ -267,6 +374,7 @@ async def test_take_over_and_apply(recorder_mock, hass: HomeAssistant, hass_ws_c
     assert msg["result"]["settings"]["nightly"] is True and msg["result"]["settings"]["shrink"] is True
     assert "purge_keep_days: 30" in (config_dir / "keepwise_recorder.yaml").read_text()
     assert ir.async_get(hass).async_get_issue("keepwise", "restart_required")
+    assert data.awaiting_restart  # checked again after the next start
     await data.task
     await async_wait_recording_done(hass)
 
