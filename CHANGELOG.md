@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.15.0
+
+- New look "Home Assistant": the panel uses Home Assistant's own colours, font, corners and card style from the active theme (light or dark) and sets as little styling of its own as possible. Choose it under ⋯ → Look: Dark (default), Light or Home Assistant. The choice is kept in the browser.
+- New window after Apply. Before it starts, a short numbered list of the steps, the no-backup checkbox, Fast delete or Normal, and Start. While it runs, the window shows only the current step: "Step 2 of 5", what it is doing, a bar for this step, percent, time left and how much is deleted. The step list and the live log are under "Details". At the end, "Restart Home Assistant" is the last step with "Restart now".
+
 ## 0.14.5
 
 - Fix: the window could stay on "Working on it…" (spinner on "Save settings") after a cleanup had finished. The new calculation at the end of a cleanup replaced the cleanup's step list, so the panel no longer saw the end of the cleanup.
