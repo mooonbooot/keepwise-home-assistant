@@ -2190,7 +2190,7 @@ class KeepwisePanel extends HTMLElement {
         sub = t("log.cleanup_d", { rows: num(e.raw_rows || 0), count: num(e.raw_entities || 0), lt: num(e.long_term_rows || 0) }) + (e.raw_rows_left ? ` · ${t("log.left", { rows: num(e.raw_rows_left) })}` : "");
       } else if (e.step === "shrink") {
         title = e.ok ? t("log.shrink") : t("log.shrink_skipped");
-        sub = e.ok ? "" : e.skipped === "not_done" ? t("log.not_done") : t("win.err_room");
+        sub = e.ok ? (e.from ? t("win.shrink_d", { from: size(e.from), to: size(e.to) }) : "") : e.skipped === "not_done" ? t("log.not_done") : t("win.err_room");
       }
       const state = !e.ok && e.error ? "bad" : e.ok ? "ok" : "skip";
       return `<div class="step s-${state === "ok" ? "ok" : state === "bad" ? "bad" : "wait"}"><span class="sic">${icon(ic[e.step] || "log")}</span><span class="two"><span class="st">${esc(title)}</span><span class="small">${esc(sub)}</span></span><span class="smark">${state === "ok" ? CHECK : state === "bad" ? CROSS : ""}</span></div>`;

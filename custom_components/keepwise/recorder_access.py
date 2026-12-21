@@ -242,6 +242,40 @@ async def sweep_delete(
     return await future
 
 
+async def vacuum(hass: HomeAssistant) -> None:
+    """Rewrite the database file compactly (SQLite VACUUM) inside the recorder thread, and wait for it.
+
+    recorder.purge with repack only vacuums once its own purge rounds are all done, which
+    can be long after the service call returns; this runs it now and reports when it ends.
+    """
+    import asyncio  # noqa: PLC0415
+    from dataclasses import dataclass  # noqa: PLC0415
+
+    from sqlalchemy import text  # noqa: PLC0415
+
+    from homeassistant.components.recorder.repack import repack_database  # noqa: PLC0415
+    from homeassistant.components.recorder.tasks import RecorderTask  # noqa: PLC0415
+
+    loop = asyncio.get_running_loop()
+    future: asyncio.Future[None] = loop.create_future()
+
+    @dataclass(slots=True)
+    class VacuumTask(RecorderTask):
+        def run(self, instance: Any) -> None:
+            try:
+                repack_database(instance)
+                # Hand the space back to the disk now instead of at the next checkpoint.
+                with instance.engine.connect() as conn:
+                    conn.execute(text("PRAGMA wal_checkpoint(TRUNCATE)"))
+            except Exception as err:  # noqa: BLE001 - handed to the caller
+                loop.call_soon_threadsafe(future.set_exception, err)
+                return
+            loop.call_soon_threadsafe(future.set_result, None)
+
+    recorder(hass).queue_task(VacuumTask())
+    await future
+
+
 def fast_delete_available() -> bool:
     """Whether the recorder helpers fast delete relies on are there."""
     try:

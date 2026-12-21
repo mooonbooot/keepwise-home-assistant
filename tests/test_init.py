@@ -171,7 +171,7 @@ async def test_fast_delete_history(recorder_mock, hass: HomeAssistant, hass_ws_c
 
     client = await hass_ws_client(hass)
     await client.send_json({"id": 2, "type": "keepwise/save", "settings": {"raw_days": 5, "long_term_days": 0},
-                            "clean_up": True, "fast_delete": True})
+                            "clean_up": True, "fast_delete": True, "shrink": True})
     msg = await client.receive_json()
     assert msg["success"], msg
     await data.task
@@ -194,6 +194,10 @@ async def test_fast_delete_history(recorder_mock, hass: HomeAssistant, hass_ws_c
     assert sorted(rows["sensor.new"]) == ["1", "2", "3"]
     cleanup = next(e for e in data.last_cleanup["log"] if e["step"] == "cleanup")
     assert cleanup["raw_rows"] == 2 and cleanup["raw_rows_left"] == 0 and cleanup["fast"]
+    # Shrinking runs VACUUM itself and waits for it, then reports the file sizes.
+    shrink = next(e for e in data.last_cleanup["log"] if e["step"] == "shrink")
+    assert shrink["ok"] and 0 < shrink["to"] <= shrink["from"]
+    assert data.last_cleanup["shrunk"]
 
 
 async def test_delete_unused(recorder_mock, hass: HomeAssistant, hass_ws_client) -> None:
@@ -301,7 +305,7 @@ async def test_diagnostics(recorder_mock, hass: HomeAssistant) -> None:
     from custom_components.keepwise.diagnostics import async_get_config_entry_diagnostics
 
     result = await async_get_config_entry_diagnostics(hass, entry)
-    assert result["version"] == "0.14.3"
+    assert result["version"] == "0.14.4"
     assert "entities" not in result["analysis"] and "unused" not in result["analysis"]
     assert "db_path" not in result["recorder"]
 

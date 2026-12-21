@@ -552,10 +552,12 @@ async def _async_apply_job(
         elif shrink and (asked or freed > 0 or analysis.get("free_in_file_bytes", 0) > 0):
             data.step, data.fraction = "shrink", 0.0
             expected = max(0, used - freed)
-            if await async_repack(hass, expected):
-                await recorder_access.recorder(hass).async_block_till_done()
+            data.note("Shrinking the database file (SQLite VACUUM); this can take a while")
+            sizes = await async_repack(hass, expected)
+            if sizes is not None:
                 summary["shrunk"] = True
-                log.append({"step": "shrink", "ok": True})
+                log.append({"step": "shrink", "ok": True, **sizes})
+                data.note(f"Database file: {sizes['from'] / 1e9:.2f} GB → {sizes['to'] / 1e9:.2f} GB")
             elif asked:
                 raise RuntimeError("shrink_no_room")
             else:

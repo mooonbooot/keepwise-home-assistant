@@ -261,16 +261,20 @@ def durations_key(settings: dict) -> list:
     return [settings.get("raw_days"), settings.get("long_term_days"), settings.get("exceptions") or []]
 
 
-async def async_repack(hass: HomeAssistant, expected_bytes: int) -> bool:
-    """Ask the recorder to rewrite the file compactly, if there is room for the copy.
+async def async_repack(hass: HomeAssistant, expected_bytes: int) -> dict[str, int] | None:
+    """Rewrite the file compactly, if there is room for the copy. None: not enough room.
 
     SQLite writes a compact copy of the data first and then writes it back through
     its journal: for a moment that needs up to twice the size of what is left.
+    Returns the file size before and after.
     """
     free = (await hass.async_add_executor_job(shutil.disk_usage, hass.config.config_dir)).free
     if free < expected_bytes * 2:
         _LOGGER.warning("Keepwise: not enough free space to shrink the database file now")
-        return False
-    keep_days = recorder_access.keep_days(hass) or 10
-    await hass.services.async_call("recorder", "purge", {"keep_days": int(keep_days), "repack": True})
-    return True
+        return None
+    db_path = recorder_access.sqlite_path(hass)
+    before = await hass.async_add_executor_job(recorder_access.file_bytes, db_path) if db_path else 0
+    await recorder_access.vacuum(hass)
+    after = await hass.async_add_executor_job(recorder_access.file_bytes, db_path) if db_path else 0
+    _LOGGER.info("Keepwise shrank the database file from %d to %d bytes", before, after)
+    return {"from": int(before), "to": int(after)}
