@@ -6,6 +6,8 @@ Keepwise is a Home Assistant integration that shows how long Home Assistant keep
 
 > [!NOTE]
 > **Early version.** Everything below works, but test it on a copy or with a fresh backup first.
+>
+> **[Read the handbook](https://github.com/mooonbooot/keepwise-home-assistant/blob/main/docs/handbook.md)** for a full walkthrough.
 
 ## What it does
 
@@ -46,40 +48,9 @@ Before anything is deleted, Keepwise checks the free space on your disk: for a b
 
 The panel is in English. A German version follows.
 
-## Common tasks
+## Handbook
 
-### Keep detailed history for longer
-
-You open a history graph and it stops after 10 days, or it turns into a smoother hourly line. That is Home Assistant's default: full detail for 10 days, then only the hourly long-term statistics.
-
-- **Easiest:** drag the **Full detail statistics** handle further right, for example to 1 month or 1 year. Keep in mind that full detail is by far the biggest part of the database: the size next to the bar shows how much it adds.
-- **Smaller:** leave the global value as it is and add an **exception** (Add +) for the few entities or devices you really want in full detail, for example your outdoor temperature.
-
-### Free up space: where to start
-
-1. **Clean up orphaned data first.** Most databases still hold the history of devices and sensors that no longer exist. Switch on **Clean up** on the third bar. We recommend keeping **Keep if on a dashboard** on, so nothing you still look at disappears.
-2. Data used by the **Energy dashboard** is never deleted, whatever you choose.
-3. Then shorten **Full detail statistics** if you like, and add exceptions for what you want to keep longer.
-4. Press **Apply** and choose a way with **Shrink database**, so the freed space goes back to the disk.
-
-### Not enough disk space to shrink
-
-Shrinking writes a compact copy of what is left after the cleanup and then writes it back, so for a moment it needs up to twice that much free space. If it does not fit, the bar offers no card with **Shrink database**, or Advanced shows the part that sticks out in red. Then:
-
-1. Delete old backups that are stored on this disk (Advanced → **Delete old backups**). Backups that also exist in another location are marked.
-2. Lower **Full detail statistics** for now, switch on **Clean up** for orphaned data and add exceptions for the data you definitely want to keep. Data that gets deleted is gone, so set the exceptions first. The less is left, the less room the shrink needs.
-3. Apply with **Shrink database**. Afterwards you can set **Full detail statistics** higher again. From then on the database grows back slowly to the new size, and the nightly cleanup keeps it there.
-
-### Not enough space for a backup
-
-If the bar says "No room for a backup on this disk":
-
-1. **Best:** add a network storage (NAS) or a second disk as a backup location: **Settings → System → Storage → Add network storage**, usage **Backup**. Then choose it in Advanced under **Database backup first → Another disk**. Home Assistant writes the backup straight there, so it takes no room on this disk. Cloud locations (Home Assistant Cloud, Google Drive and others) do not help here: Home Assistant writes the backup to this disk first and uploads it afterwards.
-2. Or delete old backups that are stored on this disk (Advanced → **Delete old backups**).
-3. If you have a backup another way (for example a snapshot of the whole machine), choose a way without a backup. The window then warns that you cannot undo it.
-4. Even if nothing fits, cleaning up without a shrink still works: the file does not get smaller, but it stops growing for a long time, because new data fills the freed room inside it.
-
-Your regular automatic backups most likely fail for the same reason, so it is worth fixing either way.
+The [handbook](https://github.com/mooonbooot/keepwise-home-assistant/blob/main/docs/handbook.md) explains everything in detail: how Home Assistant stores history, every part of the page, what happens after Apply, how to free up disk space, the nightly cleanup and how Keepwise works inside.
 
 ## Privacy
 
@@ -103,60 +74,6 @@ Copy `custom_components/keepwise` into the `custom_components` folder of your Ho
 ## Requirements
 
 - Home Assistant with the built-in SQLite database (MariaDB and PostgreSQL are not supported yet).
-
-## How the numbers are calculated
-
-Keepwise opens the database file read-only.
-
-- **Sizes per table** are counted from the file structure: SQLite stores each table as a tree, and only the tree's inner pages (under 1 % of the file) are read. Very large single rows and changes not yet written from the `-wal` file are left out, which hardly matters. "Measure exactly" in the details uses SQLite's `dbstat`, which reads the whole file. If neither works, sizes are estimated from row counts.
-- **Sizes per entity** are estimated from the number of entries.
-- **Preview:** full detail of each entity is scaled from the days it covers today to the days you choose; long-term values are cut by the share older than the duration you choose.
-- **Settings** are stored in Home Assistant's `.storage/keepwise.settings`.
-
-### Deleting orphaned data
-
-Keepwise uses Home Assistant's own tools: `recorder.purge_entities` for raw values and the recorder's clear statistics function for long-term values. Before anything is deleted, Keepwise checks that:
-
-- Home Assistant has finished starting and no database migration is running,
-- no integration failed to load (its entities could look unused for the moment),
-- the calculation is at most 24 hours old,
-- each entity still exists neither in the entity registry nor as a state,
-- data used by the Energy dashboard is never deleted.
-
-What was deleted is listed in a notification and in the log.
-
-### Backups
-
-When a way with a backup is chosen, Keepwise asks Home Assistant for a backup of **Home Assistant itself with its database** (no apps, no folders) and waits for it. It goes to this disk or to the network storage or disk you choose, with the password of your automatic backup settings. If the backup fails, nothing is deleted.
-
-Keepwise can also delete old backups from this disk. It lists every backup stored here, newest first, and nothing is selected until you pick it. Only the copy on this disk is deleted; copies in other locations stay.
-
-The room needed is estimated on the safe side:
-
-- **Backup:** half the size of the database file (backups are compressed).
-- **Shrink:** up to twice the size of what is left after the cleanup, for a moment.
-- **More history:** when you keep more, the database grows over time to its new size, and Keepwise counts that size. With full detail forever it counts one year of growth.
-
-### Applying durations
-
-- **Raw values:** Home Assistant keeps all raw values for `purge_keep_days`. Keepwise sets it to the longest raw duration (the global value or the longest exception), so Home Assistant's own purge never deletes what an exception keeps longer. Entities with a shorter duration are cleaned up by Keepwise every night with the recorder's purge.
-- **Long-term values:** Home Assistant keeps them forever and has no setting for it. If you choose a duration, Keepwise deletes older long-term values every night with a task inside the recorder, in small batches.
-
-### The recorder settings file
-
-Home Assistant reads `purge_keep_days` only from YAML. On its first start Keepwise moves the `recorder:` section of `configuration.yaml` into its own file and replaces it with one line:
-
-```yaml
-recorder: !include keepwise_recorder.yaml
-```
-
-All your recorder options, comments and `!secret` references are moved over unchanged. This also works when the section is an `!include` of another app's file (for example GUI Recorder's `gui_recorder.yaml`) or when there is no section yet. Before changing anything Keepwise saves `configuration.yaml.keepwise-backup` and runs Home Assistant's configuration check afterwards; if the check fails, it puts the old file back. Packages and other unusual setups are left alone; the panel then shows the line to set yourself.
-
-From then on Keepwise only changes the `purge_keep_days` line. Home Assistant reads it at startup, so after a change the panel and Repairs ask for a restart. If you used GUI Recorder before, you can uninstall it afterwards.
-
-### Removing Keepwise
-
-When you remove the integration, Keepwise puts the recorder settings back into `configuration.yaml` (the include line is replaced by the section itself) and deletes its stored data. After a restart Home Assistant cleans up by itself again with the last `purge_keep_days`.
 
 ## Feedback
 
