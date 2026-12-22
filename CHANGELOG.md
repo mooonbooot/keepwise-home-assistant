@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.15.2
+
+- Fix: `keepwise_recorder.yaml` could still say "This file is managed by the GUI Recorder integration. Manual edits will be overwritten." That comment came from GUI Recorder's file when Keepwise took over its settings. Keepwise now leaves out such comments of other apps when it takes over, and removes them from an existing file the next time it writes `purge_keep_days`. Your own comments stay.
+- README screenshots redone: wording as in the handbook, panels at full width with the callouts above, below or on them, and a transparent background (PNG), so they fit light and dark pages.
+
 ## 0.15.1
 
 - New [handbook](docs/handbook.md) with screenshots. ⋯ → Documentation opens it. The README is shorter and links to it.

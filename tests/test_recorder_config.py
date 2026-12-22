@@ -50,12 +50,34 @@ def test_include_of_another_app(tmp_path) -> None:
     root = _setup(
         tmp_path,
         "recorder: !include gui_recorder.yaml\nlogger:\n",
-        **{"gui_recorder.yaml": "purge_keep_days: 30\nexclude:\n  entities:\n    - sensor.noisy\n"},
+        **{"gui_recorder.yaml": (
+            "# This file is managed by the GUI Recorder integration.\n# Manual edits will be overwritten.\n"
+            "# my own note\npurge_keep_days: 30\nexclude:\n  entities:\n    - sensor.noisy\n"
+        )},
     )
     result = rc.take_over(str(root), 30)
     assert result.state == "taken_over" and result.source == "gui_recorder.yaml"
     assert (root / "configuration.yaml").read_text() == "recorder: !include keepwise_recorder.yaml\nlogger:\n"
-    assert "sensor.noisy" in (root / rc.MANAGED_FILE).read_text()
+    managed = (root / rc.MANAGED_FILE).read_text()
+    assert "sensor.noisy" in managed and "# my own note" in managed
+    assert "GUI Recorder" not in managed and "overwritten" not in managed
+
+
+def test_old_foreign_header_is_removed(tmp_path) -> None:
+    root = _setup(
+        tmp_path,
+        "recorder: !include keepwise_recorder.yaml\n",
+        **{rc.MANAGED_FILE: (
+            "# Recorder settings, managed by Keepwise.\n"
+            "# Keepwise only changes purge_keep_days; everything else stays as you write it.\n"
+            "# This file is managed by the GUI Recorder integration. Manual edits will be overwritten.\n"
+            "purge_keep_days: 30\n"
+        )},
+    )
+    assert rc.write_keep_days(str(root), 30)
+    text = (root / rc.MANAGED_FILE).read_text()
+    assert text.startswith("# Recorder settings, managed by Keepwise.\n") and "GUI Recorder" not in text
+    assert not rc.write_keep_days(str(root), 30)
 
 
 def test_missing_section_is_added(tmp_path) -> None:
