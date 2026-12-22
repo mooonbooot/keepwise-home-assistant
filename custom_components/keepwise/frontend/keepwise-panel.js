@@ -249,13 +249,15 @@ const CSS = `
   --fdBg:#E6EDFF;--fdCo:#1B4FD1;--ltBg:#FBE6F1;--ltCo:#A3246A;--warnBg:#FDF0DB;--warnCo:#7A4700;--pri:#171C33;--priTx:#FFFFFF;--tipBg:#171C33;--tipTx:#FFFFFF;
   --sh:0 14px 48px rgba(38,50,104,.07);--pop:0 16px 56px rgba(23,28,51,.20);--overlay:rgba(23,28,51,.42);--dark:#171C33;--darkTx:#FFFFFF;
   --blkBg:#F6F8FD;--blk:#E1E6F2;--blkTx:#5A6179;--blkLit:#C3CDEB;--blkLitTx:#171C33;--blkE:#EDF0F8;--blkDash:rgba(90,97,121,.45);--db:linear-gradient(100deg,#2F6BFF,#4A7DFF);--red:#D64560;--badTx:#C42B47;--goodTx:#13804A;--wayBg:rgba(255,255,255,.55);--wayBd:#D6DCEC;--wayOn:#FFFFFF;--hintBg:#E0E8FF;--hintTx:#1B4FD1;--bd2:#C9CFDF;--orange:#E8962A;--orangeTx:#241401;--well:#E4E8F3;--tone:#F8FAFE;--toneTx:#5A6179;--toneOn:#C3CDEB;--toneOnTx:#171C33;--dbFr:#D9E3FF;--dash:rgba(90,97,121,.45);--dashOn:rgba(23,28,51,.8);--redOff:#F5C6CF;--redOn:#D64560;--redTx:#7A1426;--redBd:rgba(196,43,71,.5);--optHot:rgba(98,114,184,.14);--cap:#6B7391;--hintHov:#CFDBFF;--achip:#D5DCEE;
+  --wR:22px;--wTrack:#EDF0F7;--wLine:#CBD1E0;--wNum:#A9B0C6;--wOkLine:#7CC4A9;--wOk:#0E7A50;--wDim:#69718A;--wGo:#3FCF98;--wGoTx:#0E1120;
   container:page/inline-size;min-height:100vh;background:var(--page);color:var(--tx);font:400 var(--fs3) Figtree,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .root.dark{--fd:#5F8FFF;--lt:#E56BB0;--lo:#F6B450;--tx:#F3F5FF;--tx2:#AEB6D3;--muted:#7C86AC;--page:#0E1120;--card:linear-gradient(160deg,#242A45 0%,#1A1F35 70%);
   --hero:radial-gradient(70% 130% at 0% 0%,rgba(66,92,196,.62) 0%,rgba(66,92,196,0) 70%),radial-gradient(60% 130% at 100% 100%,rgba(150,62,130,.5) 0%,rgba(150,62,130,0) 70%),#1E2440;
   --dlg:#2A3150;--barE:rgba(255,255,255,.10);--swOn:#D4D9EC;--knobOn:#1E2440;--knobOff:#7C86AC;--swOff:rgba(255,255,255,.12);--swDis:rgba(255,255,255,.06);--knobDis:#4A5276;--spin:#FFFFFF;--barBg:linear-gradient(160deg,#242A45 0%,#1A1F35 70%);--save:#2BC46A;--saveTx:#06210F;--saveSh:rgba(43,196,106,.30);--halo:rgba(255,255,255,.10);--pill:rgba(255,255,255,.14);--pillTx:#F3F5FF;--bd:#2F3654;--chip:#343C5E;--inp:#12162A;--ringE:#48517A;--cb:#7C86AC;
   --fdBg:#2A3B74;--fdCo:#C3D4FF;--ltBg:#57294F;--ltCo:#FFC6E4;--warnBg:#453C3C;--warnCo:#FFD596;--pri:#F3F5FF;--priTx:#171C33;--tipBg:#3A4268;--tipTx:#F3F5FF;
   --sh:0 14px 48px rgba(0,0,0,.22);--pop:0 20px 64px rgba(0,0,0,.5);--overlay:rgba(6,8,18,.66);--dark:#F3F5FF;--darkTx:#171C33;
-  --blkBg:#12162B;--blk:#1E2442;--blkTx:#8C96BD;--blkLit:#4A5790;--blkLitTx:#F3F5FF;--blkE:#18203F;--blkDash:rgba(200,208,238,.34);--db:linear-gradient(100deg,#2F5ED0,#3C6BDC);--red:#B5384C;--badTx:#FF8A97;--goodTx:#6FE0B4;--wayBg:rgba(32,39,74,.5);--wayBd:#313A60;--wayOn:#2B3354;--hintBg:#26346B;--hintTx:#BCD0FF;--bd2:#59628A;--orange:#F6B450;--orangeTx:#241401;--well:#0B0E1C;--tone:#171C32;--toneTx:#7F8AB3;--toneOn:#4A5790;--toneOnTx:#F3F5FF;--dbFr:#16214A;--dash:rgba(200,208,238,.34);--dashOn:rgba(243,245,255,.85);--redOff:#74283A;--redOn:#B5384C;--redTx:#F8D3D9;--redBd:rgba(255,200,208,.45);--optHot:rgba(98,114,184,.20);--cap:#7F8AB3;--hintBg:#34406A;--hintTx:#C3D4FF;--hintHov:#42507F;--achip:#343C5E}
+  --blkBg:#12162B;--blk:#1E2442;--blkTx:#8C96BD;--blkLit:#4A5790;--blkLitTx:#F3F5FF;--blkE:#18203F;--blkDash:rgba(200,208,238,.34);--db:linear-gradient(100deg,#2F5ED0,#3C6BDC);--red:#B5384C;--badTx:#FF8A97;--goodTx:#6FE0B4;--wayBg:rgba(32,39,74,.5);--wayBd:#313A60;--wayOn:#2B3354;--hintBg:#26346B;--hintTx:#BCD0FF;--bd2:#59628A;--orange:#F6B450;--orangeTx:#241401;--well:#0B0E1C;--tone:#171C32;--toneTx:#7F8AB3;--toneOn:#4A5790;--toneOnTx:#F3F5FF;--dbFr:#16214A;--dash:rgba(200,208,238,.34);--dashOn:rgba(243,245,255,.85);--redOff:#74283A;--redOn:#B5384C;--redTx:#F8D3D9;--redBd:rgba(255,200,208,.45);--optHot:rgba(98,114,184,.20);--cap:#7F8AB3;--hintBg:#34406A;--hintTx:#C3D4FF;--hintHov:#42507F;--achip:#343C5E;
+  --wTrack:#1E2441;--wLine:#48517A;--wNum:#59628A;--wOkLine:#3A7F78;--wOk:#6FE0B4;--wDim:#8C96BD}
 *{box-sizing:border-box}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 b{font-weight:600}
@@ -296,6 +298,24 @@ h1{font-size:var(--fs5);font-weight:600;letter-spacing:-.01em}
 .menu .ext{opacity:.6;flex:none}
 .menu hr{border:0;border-top:1px solid color-mix(in srgb,var(--bd) 72%,var(--bd2));margin:6px 4px}
 .menu .ver{padding:10px 12px;font-size:var(--fs2);color:var(--tx2)}
+.menu .mlab{padding:6px 12px 4px;font-size:var(--fs2);color:var(--tx2)}
+.menu .seg{display:flex;gap:2px;margin:0 8px 4px;padding:3px;border-radius:18px;background:var(--inp)}
+.menu .seg button{flex:1 1 auto;white-space:nowrap;justify-content:center;padding:6px 8px;border-radius:15px;font-size:var(--fs2)}
+.menu .seg button[aria-pressed="true"]{background:var(--pri);color:var(--priTx)}
+/* Home Assistant theme: only Home Assistant's own variables, no colours or shapes of Keepwise's own. */
+.root.ha{--page:var(--primary-background-color);--card:var(--ha-card-background,var(--card-background-color));--hero:var(--card);--barBg:var(--card);
+  --dlg:var(--ha-dialog-surface-background,var(--card-background-color));--tx:var(--primary-text-color);--tx2:var(--secondary-text-color);--muted:var(--disabled-text-color);--cap:var(--secondary-text-color);
+  --bd:var(--divider-color);--bd2:var(--divider-color);--chip:var(--secondary-background-color);--inp:var(--secondary-background-color);--achip:var(--secondary-background-color);
+  --fd:var(--primary-color);--fdCo:var(--primary-color);--fdBg:color-mix(in srgb,var(--primary-color) 16%,transparent);--spin:var(--primary-color);
+  --pri:var(--primary-color);--priTx:var(--text-primary-color,#fff);--save:var(--primary-color);--saveTx:var(--text-primary-color,#fff);--saveSh:transparent;
+  --swOn:var(--primary-color);--knobOn:var(--text-primary-color,#fff);
+  --goodTx:var(--success-color);--badTx:var(--error-color);--red:var(--error-color);--redOn:var(--error-color);--warnCo:var(--warning-color);--warnBg:color-mix(in srgb,var(--warning-color) 14%,transparent);--orange:var(--warning-color);
+  --sh:var(--ha-card-box-shadow,none);--r:var(--ha-card-border-radius,12px);
+  --wR:var(--ha-dialog-border-radius,28px);--wTrack:var(--secondary-background-color);--wLine:var(--divider-color);--wNum:var(--divider-color);--wOkLine:var(--success-color);--wOk:var(--success-color);--wDim:var(--secondary-text-color);--wGo:var(--primary-color);--wGoTx:var(--text-primary-color,#fff);
+  font-family:var(--ha-font-family-body,Roboto,Noto,sans-serif)}
+.root.ha *{font-family:inherit}
+.root.ha .mono,.root.ha .evlog{font-family:ui-monospace,Menlo,monospace}
+.root.ha b{font-weight:500}
 .card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:24px}
 .hero{background:var(--hero);padding:28px;display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start}
 .ringcol{flex:none;display:flex;flex-direction:column;gap:14px;align-items:center;width:260px}
@@ -472,18 +492,58 @@ h2{font-size:var(--fs4);font-weight:600}
 .grp{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
 .grp .sep{width:1px;height:36px;background:var(--bd)}
 .warnsub{color:var(--warnCo);font-weight:500}
-.step.ack{cursor:pointer;border-top:1px solid var(--bd);padding-top:14px}
-.step.ack .cb{width:22px;height:22px;flex:none;margin:0 7px}
-.step.ack .st,.step.ack .small{color:var(--warnCo)}
-.step.todo .sic{background:var(--fd);color:#fff}
-.step.todo.s-now .st{font-weight:600}
-.step.fastl .sw{margin-left:auto}
-.fastt{display:inline-flex;align-items:center;gap:6px}
+.bprog .pbar{height:8px;border-radius:4px}
+.bprog .pbar span{border-radius:4px;background:var(--save)}
+/* The window after Apply */
+.win{width:520px;max-width:100%;gap:0;padding:30px 36px 32px;border-radius:var(--wR)}
+.wh{display:flex;align-items:flex-start;gap:12px;margin-right:-10px}
+.wtit{flex:1;padding-top:4px}
+.wstep{margin:0 0 6px;font-size:var(--fs3);color:var(--tx2);font-variant-numeric:tabular-nums}
+.dlg.win h2{margin:0;font-size:26px;line-height:32px;letter-spacing:-.01em;font-weight:700}
+.dlg.win h2.bad{color:var(--badTx)}
+.wx{width:40px;height:40px;border:0;border-radius:20px;background:transparent;color:var(--tx2);padding:0;display:flex;align-items:center;justify-content:center;flex:none}
+.wx:hover{background:var(--chip)}
+.wlist{margin:26px 0 0;padding:0;list-style:none}
+.wlist li{position:relative;display:flex;gap:14px;padding-bottom:18px;font-size:var(--fs4);line-height:28px;color:var(--wDim)}
+.wlist li:last-child{padding-bottom:0}
+.wlist li:not(:last-child)::before{content:"";position:absolute;left:13px;top:28px;bottom:0;width:2px;background:var(--wLine)}
+.wlist li.w-ok::before{background:var(--wOkLine)}
+.wnum{width:28px;height:28px;border:1.5px solid var(--wNum);border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;font-size:var(--fs2);line-height:1;font-weight:500}
+.wt{display:flex;flex-direction:column;min-width:0}
+.wi{font-size:var(--fs2);line-height:18px;color:var(--tx2)}
+.wlist li.w-plain{color:var(--tx)}
+.wlist li.w-now{color:var(--tx);font-weight:500}
+.wlist li.w-now .wnum{background:var(--pri);border-color:var(--pri);color:var(--priTx)}
+.wlist li.w-ok .wnum{border-color:var(--wOkLine);color:var(--wOk)}
+.wlist li.w-ok .wnum svg{width:15px;height:15px;stroke-width:2.8}
+.wlist li.w-bad{color:var(--tx);font-weight:500}
+.wlist li.w-bad .wnum{background:var(--red);border-color:var(--red);color:#fff}
+.wack{display:flex;gap:14px;margin:22px 0 0;font-size:15px;line-height:22px;cursor:pointer;color:var(--warnCo)}
+.acb{appearance:none;-webkit-appearance:none;width:22px;height:22px;margin:0 3px;flex:none;border-radius:6px;border:2px solid var(--orange);background:transparent center/12px 10px no-repeat;cursor:pointer}
+.acb:checked{background-color:var(--orange);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='10' fill='none' stroke='%23171C33' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 5.2l3 3 6-6.7'/%3E%3C/svg%3E")}
+.wsub{margin:16px 0 0;font-size:15px;line-height:22px;color:var(--tx2)}
+.wprog .wsub{margin-top:0}
+.wrow{display:flex;align-items:center;gap:10px;margin-top:24px;min-height:32px}
+.wrow .grow{flex:1}
+.wseg{display:flex;background:var(--wTrack);border-radius:18px;padding:3px}
+.wseg button{height:30px;border:0;border-radius:15px;padding:0 13px;background:transparent;color:var(--tx2);font-size:var(--fs2);font-weight:500}
+.wseg button[aria-pressed="true"]{background:var(--pri);color:var(--priTx)}
+.win .btn{height:44px;border-radius:22px;font-size:15px;font-weight:600;padding:0 24px;min-width:116px}
+.btn.wgo{background:var(--wGo);color:var(--wGoTx)}
+.btn.wgo:disabled{background:var(--wTrack);color:var(--wDim)}
+.wprog{margin-top:20px}
+.wbar{height:10px;border-radius:5px;background:var(--wTrack);overflow:hidden;margin-bottom:16px;display:flex}
+.wbar span{border-radius:5px;background:var(--wGo);transition:width .4s linear}
+.wbar.bad span{background:var(--red)}
+.wline{display:flex;align-items:baseline;gap:12px;font-size:15px;line-height:22px;color:var(--tx2);font-variant-numeric:tabular-nums}
+.wline b{color:var(--tx)}
+.wcalm{margin:24px 0 0;font-size:var(--fs3);line-height:1.55;color:var(--tx2)}
+.wdet{border:0;background:transparent;color:var(--fdCo);font-size:var(--fs3);font-weight:500;padding:6px 0;display:flex;align-items:center;gap:6px}
+.wdet[aria-expanded="true"] svg{transform:rotate(180deg)}
+.win .wrow+.wlist{margin-top:18px}
+.win .evlog{margin-top:16px;background:var(--wTrack);border-radius:12px;padding:12px 16px;line-height:1.7}
 .evlog{font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--chip);border-radius:8px;padding:8px 12px;height:120px;overflow-y:auto;color:var(--tx2);white-space:pre-wrap;word-break:break-word}
 .evlog .evt{color:var(--muted);margin-right:10px}
-.gtk{background:var(--chip);border-radius:var(--r);padding:12px 16px;font-size:var(--fs3);line-height:1.5}
-.gtk ul{margin:4px 0 0;padding-left:18px;color:var(--tx2)}
-.gtk li.warnsub{color:var(--warnCo)}
 .notice.good{background:color-mix(in srgb,var(--goodTx) 16%,transparent);color:var(--tx)}
 .notice.info{background:var(--chip);color:var(--tx);padding:9px 18px;font-size:var(--fs3)}
 .nstat{display:flex;align-items:center;gap:10px;font-size:var(--fs3);color:var(--tx2)}
@@ -664,7 +724,6 @@ button.chev:hover{background:var(--chip)}
 .nitem .sw{pointer-events:none}
 .lockin{display:flex;flex-direction:column;gap:8px;padding:2px 12px 10px;line-height:1.45}
 .lockin .btn{height:36px;align-self:flex-start}
-.win{max-width:600px;gap:18px}
 .whead{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
 .whead h2{flex:1;display:flex;gap:8px;align-items:center;font-size:var(--fs5)}
 .wfree{font-size:var(--fs4);color:var(--tx2)}
@@ -682,9 +741,6 @@ button.chev:hover{background:var(--chip)}
 .step.s-bad .smark{color:var(--badTx)}
 .spin2{width:18px;height:18px;border-radius:50%;border:2px solid var(--tx2);border-right-color:transparent;animation:kwspin 900ms linear infinite}
 .wfoot{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.wprog{display:flex;flex-direction:column;gap:6px}
-.wprog .pbar,.bprog .pbar{height:8px;border-radius:4px}
-.wprog .pbar span,.bprog .pbar span{border-radius:4px;background:var(--save)}
 .step.s-warn .small{color:var(--warnCo)}
 .calm.run{flex-wrap:wrap;row-gap:12px}
 .calm .grow,.mini .grow{flex:1;min-width:0}
@@ -797,8 +853,20 @@ class KeepwisePanel extends HTMLElement {
     if (this._hass && this._d && !this._poll) this._schedule();
   }
 
+  /** "dark" (Keepwise, the default), "light", or "ha": Home Assistant's own theme. */
+  _theme() {
+    let theme = "dark";
+    try {
+      theme = localStorage.getItem("keepwise-theme") || "dark";
+    } catch (_e) {
+      /* private mode */
+    }
+    return ["dark", "light", "ha"].includes(theme) ? theme : "dark";
+  }
+
   _dark() {
-    return !!this._hass?.themes?.darkMode;
+    const theme = this._theme();
+    return theme === "dark" || (theme === "ha" && !!this._hass?.themes?.darkMode);
   }
 
   _start() {
@@ -1011,6 +1079,10 @@ class KeepwisePanel extends HTMLElement {
         v.jobLeft = tn("scan.left", Math.max(1, Math.ceil(ui.eta / 60)));
       } else v.jobLeft = t("scan.estimating");
       v.progT = [`${(v.jobP * 100).toFixed(2)} %`, sizeT, rows, v.jobLeft].filter(Boolean).join(" · ");
+      // The window shows the current step on its own.
+      v.stepP = d.step && i < parts.length - 1 ? Math.min(0.9999, v.fraction) : 0;
+      if (d.step) ui.stepP = v.stepP; // kept for the red bar if the step fails
+      v.stepCnt = sizeT || rows;
       v.busyT = d.step === "backup" ? t("busy.backup") : t("busy.clean");
       v.busyShort = d.step === "backup" ? t("busy.backup") : t("busy.clean_short");
     }
@@ -1177,6 +1249,7 @@ class KeepwisePanel extends HTMLElement {
   _render() {
     if (!this._root) return;
     this._root.classList.toggle("dark", this._dark());
+    this._root.classList.toggle("ha", this._theme() === "ha");
     const tpl = document.createElement("template");
     tpl.innerHTML = this._html();
     // The live log follows its newest line, unless it was scrolled up to read.
@@ -1222,6 +1295,8 @@ class KeepwisePanel extends HTMLElement {
           ${v?.ready ? "<hr>" : ""}
           <a href="${REPO}#readme" target="_blank" rel="noopener"><span>${esc(t("menu.docs"))}</span>${EXT}<span class="sr">${esc(t("menu.new_tab"))}</span></a>
           <a href="${REPO}/issues/new/choose" target="_blank" rel="noopener"><span>${esc(t("menu.issue"))}</span>${EXT}<span class="sr">${esc(t("menu.new_tab"))}</span></a>
+          <hr><span class="mlab">${esc(t("menu.theme"))}</span>
+          <span class="seg" role="group" aria-label="${esc(t("menu.theme"))}">${["dark", "light", "ha"].map((x) => `<button data-a="theme" data-theme="${x}" aria-pressed="${this._theme() === x}">${esc(t(`menu.theme_${x}`))}</button>`).join("")}</span>
           <span class="ver">${esc(t("menu.version", { version: this._d?.version || "" }))}</span>
         </div>`
       : "";
@@ -1921,44 +1996,68 @@ class KeepwisePanel extends HTMLElement {
     return ui.phase || "done";
   }
 
+  /** The numbered list of steps: the summary before it starts, and the details while it runs. */
+  _winList(w, restart, night) {
+    const items = w.steps.map((x) => ({ t: x.t, d: x.info, state: x.state }));
+    if (night) items.splice(1, 0, night);
+    if (restart) items.push(restart);
+    return `<ol class="wlist">${items.map((x, k) => `<li class="w-${x.state}"><span class="wnum" aria-hidden="true">${x.state === "ok" ? CHECK : k + 1}</span><span class="wt"><span>${esc(x.t)}</span>${x.d ? `<span class="wi">${esc(x.d)}</span>` : ""}</span>${x.state === "ok" ? `<span class="sr">${esc(t("win.done"))}</span>` : ""}</li>`).join("")}</ol>`;
+  }
+
   _applyWin(v) {
     const ui = this._ui;
     const d = this._d;
     const w = this._winSteps(v);
     const { p, phase } = w;
-    const title = { ask: t("win.ask"), run: t("win.run"), done: t("win.done"), fail: ui.failStep === "backup" ? t("win.fail_backup") : t("win.fail") }[phase];
-    const freeNow = d.disk?.free_bytes ?? 0;
-    const freeT = phase === "fail" ? "" : phase === "done" ? `<b>${esc(t("bar.free", { size: size(freeNow) }))}</b>`
-      : p.free == null ? "" : `<b>${esc(t("bar.free", { size: size(p.free) }))}</b> ${esc(p.grows ? t("win.over_time") : t("win.afterwards"))}`;
-    const steps = phase === "done" ? "" : w.steps.map((s) => `<div class="step s-${s.state}${s.warn ? " s-warn" : ""}"><span class="sic">${icon(s.ic)}</span><span class="two"><span class="st">${esc(s.t)}</span><span class="small">${esc(s.d)}</span></span><span class="smark">${s.state === "ok" ? CHECK : s.state === "now" ? '<span class="spin2"></span>' : s.state === "bad" ? CROSS : ""}</span></div>`).join("");
-    const prog = phase === "run" && v.busyW ? `<div class="wprog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round((v.jobP || 0) * 100)}"><div class="pbar"><span style="width:${v.busyW}"></span></div><span class="small muted">${esc(v.progT || "")}</span></div>` : "";
-    const row = (cls, ic, title2, sub, mark = "") => `<div class="step ${cls}"><span class="sic">${icon(ic)}</span><span class="two"><span class="st">${esc(title2)}</span><span class="small">${esc(sub)}</span></span><span class="smark">${mark}</span></div>`;
-    const nightSet = phase !== "ask";
-    const night = p.night && phase !== "fail" ? row(nightSet ? "s-ok" : "s-plain", "gear", t("win.night", { time: d.nightly_at || "04:30" }), phase === "done" ? t("win.night_next") : t("win.night_d"), nightSet ? CHECK : "") : "";
-    // Restart: the last step, and the user's own.
+    // Restart is the last step, and the user's own.
     const restartOn = phase === "ask" ? p.restart : phase !== "fail" && (this._needsRestart() || (phase === "run" && p.restart));
-    const restart = restartOn ? row(`todo${phase === "done" ? " s-now" : phase === "run" ? " s-wait" : " s-plain"}`, "restart", t("win.restart"), phase === "done" ? t("win.restart_now_d") : t("win.restart_d")) : "";
-    const ack = phase === "ask" && p.naked
-      ? `<label class="step s-plain ack"><input class="cb" type="checkbox" data-in="ack" ${ui.ack ? "checked" : ""}><span class="sic warnic">${icon("warn")}</span><span class="two"><span class="st">${esc(t("win.ack_t"))}</span><span class="small">${esc(t("win.ack_d"))}</span></span></label>` : "";
-    const fast = phase === "ask" && p.deletes
-      ? `<div class="step s-plain fastl"><span class="sic">${icon("fast")}</span><span class="two"><span class="st fastt">${esc(t("win.fast"))}${this._help("fast", t("win.fast"))}</span><span class="small">${esc(ui.fast ? t("win.fast_on") : t("win.fast_off"))}</span></span>${this._switch(!!ui.fast, `data-a="fastOn" aria-label="${esc(t("win.fast"))}"`)}</div>` : "";
-    const evs = phase === "run" ? d.events || [] : [];
+    const end = phase === "done" && restartOn; // only the restart is left
+    const total = w.steps.length + (restartOn ? 1 : 0) + (p.night ? 1 : 0);
+    const nightState = phase === "ask" ? "plain" : phase === "fail" && w.at === 0 ? "wait" : "ok";
+    const night = p.night ? { t: t("win.night", { time: d.nightly_at || "04:30" }), d: "", state: nightState } : null;
+    const restart = restartOn ? { t: t("win.restart"), d: phase === "done" && !end ? "" : t("win.by_you"), state: end ? "now" : phase === "ask" ? "plain" : "wait" } : null;
+    const cur = w.steps[Math.min(w.at, w.steps.length - 1)];
+    const nowT = { settings: "win.now_settings", old_backups: "win.now_old_backups", backup: "win.now_backup", delete: "win.now_delete", cleanup: cur?.ic === "clean" ? "win.now_longer" : "win.now_cleanup", shrink: "win.now_shrink" };
+    const fail = phase === "fail";
+    const title = phase === "ask" ? t("win.ask") : end ? t("win.restart") : phase === "done" ? t("win.done")
+      : fail ? (ui.failStep === "backup" ? t("win.fail_backup") : t("win.fail")) : cur && nowT[cur.key] ? t(nowT[cur.key]) : t("win.run");
+    // Where it is: the step's number counts the nightly step, which is set together with the settings.
+    const n = end ? total : Math.min(w.at + 1 + (p.night && w.at > 0 ? 1 : 0), total);
+    const stepT = phase === "run" || fail || end ? `<p class="wstep">${esc(t("bar.step_of", { n, total }))}</p>` : "";
+    const head = `<div class="wh"><div class="wtit">${stepT}<h2 class="${fail ? "bad" : ""}">${esc(title)}</h2></div><button class="wx" data-a="winClose" aria-label="${esc(t("win.close"))}">${CROSS}</button></div>`;
+    const firstFail = fail && w.at === 0;
+    const reuse = phase === "done" && d.last_cleanup && !d.last_cleanup.shrunk && (d.last_cleanup.freed_bytes || 0) >= 5e5;
+    const freeNow = d.disk?.free_bytes;
+
+    if (phase === "ask") {
+      const steps = w.steps.map((x) => ({ ...x, info: x.key === "settings" ? "" : x.d }));
+      const list = this._winList({ ...w, steps }, restart, night);
+      const ack = p.naked ? `<label class="wack"><input class="acb" type="checkbox" data-in="ack" ${ui.ack ? "checked" : ""}><span>${esc(t("win.ack_t"))}. ${esc(t("win.ack_d"))}</span></label>` : "";
+      const note = !p.naked && p.gone ? `<p class="wsub">${esc(t("win.gone"))}</p>` : "";
+      const seg = p.deletes ? `<span class="wseg" role="group" aria-label="${esc(t("win.fast"))}"><button data-a="fastSet" data-v="1" aria-pressed="${!!ui.fast}">${esc(t("win.fast"))}</button><button data-a="fastSet" data-v="0" aria-pressed="${!ui.fast}">${esc(t("win.normal"))}</button></span>${this._help("fast", t("win.fast"), true)}` : "";
+      const dis = p.naked && !ui.ack;
+      return `<div class="dlg win" role="dialog" aria-modal="true" aria-label="${esc(title)}" data-keep>${head}${list}${ack}${note}
+        <div class="wrow">${seg}<span class="grow"></span><button class="btn wgo" data-a="winGo" ${dis ? "disabled" : ""}>${esc(p.naked ? t("win.go_naked") : t("win.go"))}</button></div></div>`;
+    }
+
+    // Running, failed or done: one line for the current step, the rest in the details.
+    const pct = Math.max(0, (fail ? ui.stepP : v.stepP) || 0) * 100;
+    const bar = phase === "run" || fail ? `<div class="wbar${fail ? " bad" : ""}" role="progressbar" aria-label="${esc(title)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}"><span style="width:${Math.max(1, pct).toFixed(2)}%"></span></div>` : "";
+    const sub = phase === "run" ? `<div class="wline"><b>${esc(`${pct.toFixed(2)} %`)}</b><span class="grow">${esc(v.jobLeft || "")}</span><span>${esc(v.stepCnt || "")}</span></div>`
+      : fail ? `<p class="wsub">${esc([ui.failText || cur?.d, firstFail ? t("win.nothing") : t("win.rest_skipped")].filter(Boolean).join(" "))}</p>`
+      : end ? `<p class="wsub">${esc(t("win.restart_now_d"))}</p>`
+      : `<p class="wsub">${esc([freeNow != null ? t("bar.free", { size: size(freeNow) }) : "", reuse ? t("win.reuse") : ""].filter(Boolean).join(". "))}</p>`;
+    const calm = phase === "run" ? `<p class="wcalm">${esc(t("win.gtk_bg"))} ${esc(t("win.gtk_notify"))}<br>${esc(t("win.gtk_restart"))}</p>` : "";
+    const evs = phase === "run" || fail ? d.events || [] : [];
     const tm = (ts) => new Date(ts * 1000).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
     const evlog = evs.length ? `<div class="evlog" data-key="evlog" aria-live="off">${evs.map((e) => `<div><span class="evt">${tm(e.t)}</span>${esc(e.x)}</div>`).join("")}</div>` : "";
-    const gtk = phase === "run" ? `<div class="gtk"><b>${esc(t("win.gtk"))}</b><ul><li>${esc(t("win.gtk_bg"))}</li><li>${esc(t("win.gtk_notify"))}</li><li>${esc(t("win.gtk_back"))}</li><li class="warnsub">${esc(t("win.gtk_restart"))}</li></ul></div>` : "";
-    const firstFail = phase === "fail" && w.at === 0;
-    const reuse = phase === "done" && d.last_cleanup && !d.last_cleanup.shrunk && (d.last_cleanup.freed_bytes || 0) >= 5e5;
-    const note = phase === "ask" ? (p.naked ? "" : p.gone ? t("win.gone") : "") : phase === "fail" ? (firstFail ? t("win.nothing") : t("win.rest_skipped")) : reuse ? t("win.reuse") : "";
-    const goT = phase === "fail" ? t("win.retry") : p.naked ? t("win.go_naked") : t("win.go");
-    const hasGo = phase === "ask" || (phase === "fail" && ui.plan);
-    const restartBtn = phase === "done" && restart;
-    const left = phase === "ask" ? t("win.cancel") : restartBtn ? t("win.later") : t("win.close");
-    const logBtn = (phase === "done" || phase === "fail") && d.last_cleanup?.log && ui.plan?.items?.some((x) => x.key !== "settings") ? `<button class="btn lg out" data-a="logOpen">${esc(t("bar.log"))}</button>` : "";
-    const after = night || restart ? `<div class="steps${phase === "done" ? "" : " sepl"}">${night}${restart}</div>` : "";
-    return `<div class="dlg win" role="dialog" aria-modal="true" aria-label="${esc(title)}" data-keep>
-      <div class="whead"><h2 class="${phase === "fail" ? "bad" : ""}">${phase === "done" ? `<span class="okc">${CHECK}</span>` : ""}${esc(title)}</h2><span class="wfree">${freeT}</span></div>
-      ${steps || ack ? `<div class="steps">${steps}${ack}</div>` : ""}${prog}${fast ? `<div class="steps sepl">${fast}</div>` : ""}${after}${gtk}${evlog}
-      <div class="wfoot"><span class="small ${phase === "ask" && p.naked ? "warnsub" : "muted"}">${esc(note)}</span><span class="wbtns">${logBtn}<button class="btn lg out" data-a="winClose">${esc(left)}</button>${hasGo ? `<button class="btn lg ${p.naked && phase === "ask" ? "orange" : "save"}" data-a="winGo" ${phase === "ask" && p.naked && !ui.ack ? "disabled" : ""}>${esc(goT)}</button>` : ""}${restartBtn ? `<button class="btn lg pri" data-a="restart">${esc(t("restart.now"))}</button>` : ""}</span></div></div>`;
+    const steps = w.steps.map((x) => ({ ...x, info: x.state === "bad" ? "" : x.key === "settings" && x.state === "ok" && x.warn ? x.d : "" }));
+    const details = ui.det ? `${this._winList({ ...w, steps }, restart, night)}${evlog}` : "";
+    const logBtn = phase === "done" && !end && d.last_cleanup?.log && ui.plan?.items?.some((x) => x.key !== "settings") ? `<button class="btn out" data-a="logOpen">${esc(t("bar.log"))}</button>` : "";
+    const main = fail && ui.plan ? `<button class="btn pri" data-a="winGo">${esc(t("win.retry"))}</button>` : end ? `<button class="btn pri" data-a="restart">${esc(t("restart.now"))}</button>` : logBtn;
+    const detBtn = `<button class="wdet" data-a="winDet" aria-expanded="${!!ui.det}">${esc(ui.det ? t("win.hide_details") : t("win.details"))}${SVG('<path d="M6 9l6 6 6-6"/>', 14)}</button>`;
+    return `<div class="dlg win" role="dialog" aria-modal="true" aria-label="${esc(title)}" data-keep>${head}<div class="wprog">${bar}${sub}</div>${calm}
+      <div class="wrow">${detBtn}<span class="grow"></span>${main}</div>${details}</div>`;
   }
 
   async _go() {
@@ -2441,7 +2540,7 @@ class KeepwisePanel extends HTMLElement {
         const m = this._barModel(v);
         if (!m.can) return;
         this._closePopups();
-        Object.assign(ui, { plan: this._plan(v, m), phase: "ask", modal: "apply", pop: null, ack: false, fast: false });
+        Object.assign(ui, { plan: this._plan(v, m), phase: "ask", modal: "apply", pop: null, ack: false, fast: false, det: false });
         break;
       }
       case "winGo":
@@ -2537,8 +2636,18 @@ class KeepwisePanel extends HTMLElement {
         Object.assign(ui, { restart: false, modal: null, plan: null, phase: null, restarting: true });
         this._hass.callService("homeassistant", "restart");
         break;
-      case "fastOn":
-        ui.fast = !ui.fast;
+      case "theme":
+        try {
+          localStorage.setItem("keepwise-theme", el.dataset.theme);
+        } catch (_e) {
+          /* private mode */
+        }
+        break;
+      case "fastSet":
+        ui.fast = el.dataset.v === "1";
+        break;
+      case "winDet":
+        ui.det = !ui.det;
         break;
       case "activeOk":
         try {
