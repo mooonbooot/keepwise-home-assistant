@@ -31,6 +31,8 @@ _HEADER = (
 )
 _RECORDER_LINE = re.compile(r"^recorder:[ \t]*(.*?)[ \t]*$", re.MULTILINE)
 _KEEP_DAYS_LINE = re.compile(r"^(\s*)purge_keep_days:\s*[^\n#]*(#.*)?$", re.MULTILINE)
+# Header comments another app (such as GUI Recorder) wrote into its own recorder file.
+_FOREIGN_HEADER = re.compile(r"managed by|manual edits|will be overwritten|do not edit", re.IGNORECASE)
 
 
 @dataclass
@@ -63,6 +65,17 @@ def _dedent(lines: list[str]) -> str:
     content = [line for line in lines if line.strip()]
     indent = min((len(line) - len(line.lstrip()) for line in content), default=0)
     return "\n".join(line[indent:] if line.strip() else "" for line in lines).strip("\n") + "\n"
+
+
+def _drop_foreign_header(text: str) -> str:
+    """Remove another app's "managed by ..." comments from the comment block at the top."""
+    lines = text.split("\n")
+    top = next((i for i, line in enumerate(lines) if line.strip() and not line.lstrip().startswith("#")), len(lines))
+    kept = [
+        line for line in lines[:top]
+        if not (line.lstrip().startswith("#") and _FOREIGN_HEADER.search(line) and "Keepwise" not in line)
+    ]
+    return "\n".join([*kept, *lines[top:]])
 
 
 def is_managed(config_dir: str) -> bool:
@@ -129,7 +142,7 @@ def take_over(config_dir: str, keep_days: float | None) -> TakeOver:
     backup = root / ("configuration.yaml" + BACKUP_SUFFIX)
     if not backup.exists():
         shutil.copy2(config, backup)
-    managed.write_text(_HEADER + content, encoding="utf-8")
+    managed.write_text(_HEADER + _drop_foreign_header(content).lstrip("\n"), encoding="utf-8")
     config.write_text(new_text, encoding="utf-8")
     return TakeOver("taken_over", source=source)
 
@@ -179,12 +192,14 @@ def write_keep_days(config_dir: str, days: int) -> bool:
     """Set purge_keep_days in the managed file. Returns True if the file changed."""
     managed = Path(config_dir) / MANAGED_FILE
     text = managed.read_text(encoding="utf-8")
-    match = _KEEP_DAYS_LINE.search(text)
+    # Files taken over before 0.15.2 may still carry GUI Recorder's header.
+    new_text = _drop_foreign_header(text)
+    match = _KEEP_DAYS_LINE.search(new_text)
     if match:
         comment = f"  {match.group(2)}" if match.group(2) else ""
-        new_text = text[: match.start()] + f"{match.group(1)}purge_keep_days: {days}{comment}" + text[match.end() :]
+        new_text = new_text[: match.start()] + f"{match.group(1)}purge_keep_days: {days}{comment}" + new_text[match.end() :]
     else:
-        lines = text.split("\n")
+        lines = new_text.split("\n")
         at = next((i for i, line in enumerate(lines) if line.strip() and not line.startswith("#")), len(lines))
         new_text = "\n".join([*lines[:at], f"purge_keep_days: {days}", *lines[at:]])
     if new_text == text:
