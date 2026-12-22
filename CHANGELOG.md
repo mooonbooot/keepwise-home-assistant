@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.15.1
+
+- New [handbook](docs/handbook.md) with screenshots. ⋯ → Documentation opens it. The README is shorter and links to it.
+
 ## 0.15.0
 
 - New look "Home Assistant": the panel uses Home Assistant's own colours, font, corners and card style from the active theme (light or dark) and sets as little styling of its own as possible. Choose it under ⋯ → Look: Dark (default), Light or Home Assistant. The choice is kept in the browser.

@@ -1293,7 +1293,7 @@ class KeepwisePanel extends HTMLElement {
           ${this._d?.last_cleanup?.log ? `<button data-a="logOpen">${esc(t("menu.log"))}</button>` : ""}
           ${v?.live && !v.busy ? `<button data-a="advToggle">${esc(ui.adv ? t("menu.simple") : t("menu.advanced"))}</button>` : ""}
           ${v?.ready ? "<hr>" : ""}
-          <a href="${REPO}#readme" target="_blank" rel="noopener"><span>${esc(t("menu.docs"))}</span>${EXT}<span class="sr">${esc(t("menu.new_tab"))}</span></a>
+          <a href="${REPO}/blob/main/docs/handbook.md" target="_blank" rel="noopener"><span>${esc(t("menu.docs"))}</span>${EXT}<span class="sr">${esc(t("menu.new_tab"))}</span></a>
           <a href="${REPO}/issues/new/choose" target="_blank" rel="noopener"><span>${esc(t("menu.issue"))}</span>${EXT}<span class="sr">${esc(t("menu.new_tab"))}</span></a>
           <hr><span class="mlab">${esc(t("menu.theme"))}</span>
           <span class="seg" role="group" aria-label="${esc(t("menu.theme"))}">${["dark", "light", "ha"].map((x) => `<button data-a="theme" data-theme="${x}" aria-pressed="${this._theme() === x}">${esc(t(`menu.theme_${x}`))}</button>`).join("")}</span>

@@ -27,7 +27,7 @@ A backup is written to the Home Assistant disk first, even for cloud locations. 
 "menu.ha","Label of the sidebar button on phones","Home Assistant menu",""
 "menu.details","Menu item","Database details",""
 "menu.scan","Menu item","Scan again",""
-"menu.docs","Menu item, opens the README","Documentation",""
+"menu.docs","Menu item, opens the handbook","Documentation",""
 "menu.issue","Menu item, opens GitHub issues","Report a problem",""
 "menu.version","Menu, last line","Version {version}",""
 "keep.title","Title of the history bars","Set history retention",""
