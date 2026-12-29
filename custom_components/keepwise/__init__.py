@@ -568,11 +568,14 @@ async def _async_apply_job(
                 log.append({"step": "shrink", "ok": False, "skipped": "no_room"})
     except Exception as err:  # noqa: BLE001 - shown in the panel
         _LOGGER.exception("Keepwise cleanup failed")
+        failed_step = data.step
         data.rows_left = None
-        log.append({"step": data.step, "ok": False, "error": str(err)})
+        log.append({"step": failed_step, "ok": False, "error": str(err)})
+        # Scan again, so the panel shows what was deleted before the failure.
+        await _async_run_analysis(hass, data, in_job=True)
         data.last_cleanup = {
             "started_at": data.started_at, "finished_at": time.time(), "error": str(err),
-            "step": data.step, "nightly": nightly, "log": log,
+            "step": failed_step, "nightly": nightly, "log": log,
         }
         if nightly:
             data.last_nightly = data.last_cleanup

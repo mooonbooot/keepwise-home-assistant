@@ -314,6 +314,7 @@ h1{font-size:var(--fs5);font-weight:600;letter-spacing:-.01em}
   --wR:var(--ha-dialog-border-radius,28px);--wTrack:var(--secondary-background-color);--wLine:var(--divider-color);--wNum:var(--divider-color);--wOkLine:var(--success-color);--wOk:var(--success-color);--wDim:var(--secondary-text-color);--wGo:var(--primary-color);--wGoTx:var(--text-primary-color,#fff);
   font-family:var(--ha-font-family-body,Roboto,Noto,sans-serif)}
 .root.ha *{font-family:inherit}
+.root.ha .card,.root.ha .bar{border:1px solid var(--ha-card-border-color,var(--divider-color,#e0e0e0))}
 .root.ha .mono,.root.ha .evlog{font-family:ui-monospace,Menlo,monospace}
 .root.ha b{font-weight:500}
 .card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:24px}
@@ -464,10 +465,8 @@ h2{font-size:var(--fs4);font-weight:600}
 .opt .two{display:flex;flex-direction:column;gap:2px}
 .opt .two>span:first-child{display:flex;align-items:center;gap:8px;font-weight:500;white-space:nowrap}
 .opt .two .small{max-width:180px}
-.lockpop{left:-12px;bottom:44px;width:320px;padding:20px;display:flex;flex-direction:column;gap:12px;font-size:var(--fs3);line-height:1.5;border-radius:18px}
-.lockpop::after,.diskpop::after{content:"";position:absolute;left:28px;bottom:-6px;width:16px;height:16px;border-radius:3px;background:var(--dlg);transform:rotate(45deg)}
+.diskpop::after{content:"";position:absolute;left:28px;bottom:-6px;width:16px;height:16px;border-radius:3px;background:var(--dlg);transform:rotate(45deg)}
 .diskpop::after{background:var(--tipBg)}
-.lockpop .btn{height:40px;border-radius:20px}
 .diskbtn{border:0;background:transparent;padding:2px 0;display:flex;flex-direction:column;gap:8px;align-items:flex-start;font-size:var(--fs2);text-align:left;width:130px}
 .diskbtn .df{align-self:stretch;text-align:right;color:var(--tx2)}
 .diskbtn .df.short{color:var(--warnCo);font-weight:500}
@@ -546,11 +545,19 @@ h2{font-size:var(--fs4);font-weight:600}
 .evlog .evt{color:var(--muted);margin-right:10px}
 .notice.good{background:color-mix(in srgb,var(--goodTx) 16%,transparent);color:var(--tx)}
 .notice.info{background:var(--chip);color:var(--tx);padding:9px 18px;font-size:var(--fs3)}
-.nstat{display:flex;align-items:center;gap:10px;font-size:var(--fs3);color:var(--tx2)}
+.nrow{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:6px 22px;margin:-6px 0 -4px}
+.nstat{display:flex;align-items:center;gap:8px;font-size:var(--fs3);color:var(--tx2)}
 .nstat.bad{color:var(--badTx)}
-.nsic{display:flex;width:18px;height:18px}
-.nsic svg{width:18px;height:18px}
-.nstat .lnk{background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit}
+.nsic{display:flex;align-items:center;justify-content:center;flex:none;width:20px;height:20px;border-radius:50%;background:var(--goodTx);color:#fff}
+.nstat.bad .nsic{background:var(--badTx)}
+.nsic svg{width:13px;height:13px}
+.nsw .nitem{display:flex;align-items:center;gap:12px;border:0;background:transparent;color:inherit;font:inherit;padding:6px 6px 6px 12px;border-radius:12px;cursor:pointer;text-align:right}
+.nsw .nitem:hover{background:var(--chip)}
+.nsw .nitem .two>span:first-child{font-weight:500}
+.nlock{right:0;top:calc(100% + 6px);width:300px;padding:14px 16px}
+.nlock .lockin{padding:0}
+.dots{display:flex;gap:4px}
+.nstat .lnk{white-space:nowrap;background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit}
 .warnic{background:var(--warnBg);color:var(--orange)}
 .dbar .bk{background:repeating-linear-gradient(135deg,#6C97FF 0 3px,transparent 3px 6px)}
 .dbar .bk.short{background:repeating-linear-gradient(135deg,#E5484D 0 3px,transparent 3px 6px)}
@@ -722,7 +729,7 @@ button.chev:hover{background:var(--chip)}
 .menu{width:290px}
 .nitem{justify-content:space-between;gap:12px}
 .nitem .sw{pointer-events:none}
-.lockin{display:flex;flex-direction:column;gap:8px;padding:2px 12px 10px;line-height:1.45}
+.lockin{display:flex;flex-direction:column;gap:8px;padding:2px 12px 10px;line-height:1.45;text-align:left}
 .lockin .btn{height:36px;align-self:flex-start}
 .whead{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
 .whead h2{flex:1;display:flex;gap:8px;align-items:center;font-size:var(--fs5)}
@@ -1286,7 +1293,6 @@ class KeepwisePanel extends HTMLElement {
       : "";
     const menu = ui.menu
       ? `<div class="pop menu" data-keep>
-          ${v?.live && !v.busy ? `${this._nightItem(v)}<hr>` : ""}
           ${v?.live && !v.busy ? `${this._dirtyEdits() ? `<button data-a="discard">${esc(t("save.discard"))}</button>` : ""}<button data-a="askReset">${esc(t("menu.reset"))}</button><hr>` : ""}
           ${v && !v.scan && !v.busy && this._d?.recorder?.sqlite !== false ? `<button data-a="scan">${esc(t("menu.scan"))}</button>` : ""}
           ${v?.ready ? `<button data-a="details">${esc(t("menu.details"))}</button>` : ""}
@@ -1316,7 +1322,7 @@ class KeepwisePanel extends HTMLElement {
     const sub = v.custom ? t("night.required") : v.nightOn ? t("night.next", { time: this._d.nightly_at || "04:30" }) : t("night.ha");
     const item = `<button class="nitem" data-a="night" role="switch" aria-checked="${v.nightOn}"><span class="two"><span>${esc(t("night.title"))}</span><span class="small muted">${esc(sub)}</span></span><span class="sw${v.nightOn ? " on" : ""}${v.custom ? " lock" : ""}" aria-hidden="true"><span>${v.custom ? LOCK : ""}</span></span></button>`;
     const pop = ui.lock && v.custom
-      ? `<div class="lockin"><span class="small">${esc(t("lock.text", { why }))}</span><button class="btn" data-a="toDefaults">${esc(t("lock.defaults"))}</button></div>`
+      ? `<div class="pop nlock" role="dialog" aria-label="${esc(t("lock.dialog"))}" data-keep><div class="lockin"><b>${esc(t("lock.title"))}</b><span class="small">${esc(t("lock.text", { why }))}</span><button class="btn" data-a="toDefaults">${esc(t("lock.defaults"))}</button></div></div>`
       : "";
     return item + pop;
   }
@@ -1337,6 +1343,7 @@ class KeepwisePanel extends HTMLElement {
     const d = this._d;
     const out = [];
     out.push(this._notices(v));
+    out.push(this._nightRow(v));
     out.push(this._hero(v));
     if (v.scan || v.first) out.push(this._storyCard(v));
     if (v.live) {
@@ -1376,8 +1383,9 @@ class KeepwisePanel extends HTMLElement {
     for (let k = 0; k < MAX_LAPS; k++) if (lapF(now, k) !== lapF(before, k)) moving.push(k);
     if (now < before) moving.reverse();
     const lapDelay = (k) => Math.max(0, moving.indexOf(k)) * LAP_MS;
+    const freeTip = scanning ? "" : `<title>${esc(t("ring.free_tip"))}</title>`;
     const circles = (list, r) =>
-      list.map((c) => `<circle class="seg${c.lap != null ? " lapc" : ""}${c.tip ? " tip0" : ""}" cx="130" cy="130" r="${r}" fill="none" stroke-width="${c.w}" stroke-linecap="${c.lap != null ? "butt" : "round"}" stroke-dasharray="${c.d}" stroke-dashoffset="${c.o}" transform="rotate(-90 130 130)" style="stroke:${c.c}${c.op != null ? `;opacity:${c.op}` : ""}${c.lap != null ? `;transition-delay:${lapDelay(c.lap)}ms` : ""}"></circle>`).join("");
+      list.map((c) => `<circle class="seg${c.lap != null ? " lapc" : ""}${c.tip ? " tip0" : ""}" cx="130" cy="130" r="${r}" fill="none" stroke-width="${c.w}" stroke-linecap="${c.lap != null ? "butt" : "round"}" stroke-dasharray="${c.d}" stroke-dashoffset="${c.o}" transform="rotate(-90 130 130)" style="stroke:${c.c}${c.op != null ? `;opacity:${c.op}` : ""}${c.lap != null ? `;transition-delay:${lapDelay(c.lap)}ms` : ""}">${c.c === "var(--ringE)" && c.w ? freeTip : ""}</circle>`).join("");
     const lapTag = v.times ? `<g class="laptag" data-key="lt-${v.times.toFixed(1)}"><rect x="88" y="0" width="84" height="24" rx="12"></rect><text x="130" y="16.5" text-anchor="middle">${esc(t("ring.times_short", { x: v.times.toFixed(1) }))}</text></g>` : "";
     const outer = v.outer || this._ringOuter(v, () => []);
     const inner = v.inner || ring([], 90, 1);
@@ -1498,13 +1506,21 @@ class KeepwisePanel extends HTMLElement {
     if (v.scan) out.push(`<div class="notice info" data-key="n-scan"><span>${esc(t("scan.banner"))}</span></div>`);
     if (ui.error) out.push(`<div class="notice" data-key="n-err"><span>${esc(ui.error)}</span><button class="btn" data-a="dismiss">${esc(t("notice.ok"))}</button></div>`);
     else if (d.error && !d.running) out.push(`<div class="notice" data-key="n-derr"><span>${esc(t("error.failed", { error: d.error }))}</span></div>`);
-    const night = d.last_nightly;
-    if (night && !v.scan) {
-      const when = new Date(night.finished_at * 1000).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" });
-      const res = night.error ? t("night.status_bad", { error: this._jobError(String(night.error)) }) : t("night.status_ok");
-      out.push(`<div class="nstat${night.error ? " bad" : ""}" data-key="n-night"><span class="nsic">${icon(night.error ? "warn" : "gear")}</span><span>${esc(t("night.status", { when }))} · ${esc(res)}</span><button class="lnk" data-a="nightLog">${esc(t("bar.log"))}</button></div>`);
-    }
     return out.join("");
+  }
+
+  // Right above the first card: how the last night went, and the switch for the nightly cleanup.
+  _nightRow(v) {
+    const night = v.scan ? null : this._d.last_nightly;
+    const sw = v.live && !v.busy;
+    if (!night && !sw) return "";
+    let stat = "";
+    if (night) {
+      const when = new Date(night.finished_at * 1000).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" });
+      const result = night.error ? t("night.status_bad", { error: this._jobError(String(night.error)) }) : t("night.status_ok");
+      stat = `<div class="nstat${night.error ? " bad" : ""}"><span class="nsic">${night.error ? CROSS : CHECK}</span><span>${esc(t("night.status", { result, when }))}</span><button class="lnk" data-a="nightLog">${esc(t("bar.log"))}</button></div>`;
+    }
+    return `<div class="nrow" data-key="n-night">${stat}${sw ? `<span class="rel nsw">${this._nightItem(v)}</span>` : ""}</div>`;
   }
 
   _exceptions(v) {
@@ -1560,7 +1576,7 @@ class KeepwisePanel extends HTMLElement {
         <th scope="col" style="width:17%">${esc(t("exc.col_full"))}</th><th scope="col" style="width:15%">${esc(t("exc.col_long"))}</th><th scope="col" style="width:19%">${esc(t("exc.col_size"))}</th>
         </tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
     }
-    return `<section class="card exc" data-key="exc"><div class="ttl"><h2>${esc(t("exc.title"))}</h2>${this._help("exc", t("exc.title"))}</div>
+    return `<section class="card exc" data-key="exc"><div class="ttl"><span class="dots"><span class="dot" style="background:var(--fd)"></span><span class="dot" style="background:var(--lt)"></span></span><h2>${esc(t("exc.title"))}</h2>${this._help("exc", t("exc.title"))}</div>
       ${bulk}${table}<button class="link foot" data-a="openAdd">${esc(t("exc.new"))}</button></section>`;
   }
 
@@ -2127,8 +2143,8 @@ class KeepwisePanel extends HTMLElement {
         <td class="small num">${esc(num((u.state_rows || 0) + (u.stat_rows || 0)))}</td><td class="num">${esc(size(u.bytes))}</td></tr>`;
     });
     const foot = q ? t("list.found", { count: num(found.length), total: num(v.items.length) }) : t("list.showing", { shown: num(shown.length), total: num(v.items.length) });
-    return `<section class="card" aria-label="${esc(t("left.title"))}" data-key="list" style="display:flex;flex-direction:column;gap:22px">
-      <div class="listhead"><button class="round" style="background:var(--chip)" data-a="goHome" aria-label="${esc(t("list.back"))}">←</button><span class="dot" style="background:var(--lo)"></span><h2>${esc(t("left.title"))}</h2><span class="small muted d">${esc(t("list.to_delete", { count: num(v.del.length) }))}</span><span style="font-size:var(--fs4);font-weight:600">${esc(size(v.delB))}</span></div>
+    return `<section class="card" aria-label="${esc(t("list.title"))}" data-key="list" style="display:flex;flex-direction:column;gap:22px">
+      <div class="listhead"><button class="round" style="background:var(--chip)" data-a="goHome" aria-label="${esc(t("list.back"))}">←</button><span class="dot" style="background:var(--lo)"></span><h2>${esc(t("list.title"))}</h2><span class="small muted d">${esc(t("list.to_delete", { count: num(v.del.length) }))}</span><span style="font-size:var(--fs4);font-weight:600">${esc(size(v.delB))}</span></div>
       <div class="filters"><span class="muted">${esc(t("left.keep_if"))}</span>
         <span class="filt">${this._switch(dr.keepRecent, `data-a="keepRecent" aria-label="${esc(t("left.recent_label"))}"`)}${esc(t("left.recent"))}</span>
         <span class="filt">${this._switch(dr.keepDash, `data-a="keepDash" aria-label="${esc(t("left.dash_label"))}"`)}${esc(t("left.dashboard"))}</span>

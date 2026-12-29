@@ -98,7 +98,7 @@ The ring shows you how big your database is and what’s in it:
 | Blue | **Full detail statistics:** every value your sensors and switches have delivered |
 | Pink | **Long-term statistics:** one summary per hour for sensors with numbers, with the average, lowest and highest value |
 | Yellow | **Orphaned data:** old data from devices and entities you’ve deleted |
-| Gray | **Free space:** room inside the database file that’s left over after deleting |
+| Gray | **Free space:** room inside the database file that’s left over after deleting. New data fills it first, so it comes back after every nightly cleanup |
 
 #### Set global statistics limits
 
@@ -127,9 +127,9 @@ An exception replaces the global limit for one device or entity. Use it to keep 
 
 By default, the cleanup deletes all orphaned data, except what the Energy dashboard uses.
 
-![The Clean up switch and the card What to clean up](images/handbook-orphaned.jpg)
+![The Clean up switch and the card Cleanup rules](images/handbook-orphaned.jpg)
 
-1. **Clean up:** Turns the cleanup on and opens the card “What to clean up”.
+1. **Clean up:** Turns the cleanup on and opens the card “Cleanup rules”.
 2. **Keep if newer than 30 days:** Keeps entities that still had data in the last 30 days.
 3. **Keep if on a dashboard:** Keeps entities you still show somewhere.
 4. **View and pick:** Add or remove single entities.
@@ -196,21 +196,20 @@ The choice only affects full detail data. Long-term statistics are always delete
 
 ### Clean up every night
 
-Every night at 4:30 am, Keepwise applies your global limits and exceptions. The top of the page shows how the last cleanup went.
+Every night at 4:30 am, Keepwise applies your global limits and exceptions. The switch sits at the top right, above the first card. Next to it, a green check mark or a red cross shows how the last night went, with a link to the log.
 
 - **Not included:** deleting orphaned data, shrinking the database and deleting old backups. These only run when you apply them.
-- **Lock symbol:** The switch in the ⋯ menu stays on as soon as your settings differ from Home Assistant’s defaults. Home Assistant can’t apply them on its own.
+- **Lock symbol:** The switch stays on as soon as your settings differ from Home Assistant’s defaults. Home Assistant can’t apply them on its own.
 
 ## More options
 
 ![The open menu](images/handbook-menu.jpg)
 
-1. **Clean up every night:** Applies your settings at 4:30 am.
-2. **Set to Home Assistant defaults:** Resets everything. Takes effect after **Apply**.
-3. **Scan again:** Measures the database again. Keepwise also does this by itself after changes.
-4. **Database details:** More numbers, plus **Measure exactly**. It’s very slow, and you only need it when your disk is almost full.
-5. **Last cleanup log:** What Keepwise has deleted.
-6. **Look:** Dark, Light or your Home Assistant theme.
+1. **Set to Home Assistant defaults:** Resets everything. Takes effect after **Apply**.
+2. **Scan again:** Measures the database again. Keepwise also does this by itself after changes.
+3. **Database details:** More numbers, plus **Measure exactly**. It’s very slow, and you only need it when your disk is almost full.
+4. **Last cleanup log:** What Keepwise has deleted.
+5. **Look:** Dark, Light or your Home Assistant theme.
 
 ![The three looks side by side: Dark, Light and Home Assistant](images/handbook-looks.jpg)
 
