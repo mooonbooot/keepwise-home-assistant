@@ -25,10 +25,10 @@ The top of the page shows your database as a ring and three bars below "Set hist
 
 Not every sensor needs the same history. Give single entities or whole devices their own times, and decide which leftovers of removed devices go.
 
-![Exceptions with their own durations for single devices or entities, and the card "What to clean up" for orphaned data](https://raw.githubusercontent.com/mooonbooot/keepwise-home-assistant/main/docs/screenshots/keepwise-exceptions.png)
+![Exceptions with their own durations for single devices or entities, and the card "Cleanup rules" for orphaned data](https://raw.githubusercontent.com/mooonbooot/keepwise-home-assistant/main/docs/screenshots/keepwise-exceptions.png)
 
 - **Exceptions:** keep single entities or devices longer or shorter than the bars. **Add +** opens a list you can search, sort (largest first, by name, by entity ID, devices first) and filter (only entities, only devices). New exceptions start at *Global*; pick their own times in the table. Tick several rows to set the same times or remove them together.
-- **Orphaned data:** switch on "Clean up" on the third bar and the card "What to clean up" opens with **All orphaned data** switched on. You can also keep entities that still had data in the last 30 days or appear on a dashboard. The total shows how many go. "View and pick" lists every entity to pick single ones. Data used by the Energy dashboard is never offered. Entities you deliberately keep are remembered.
+- **Orphaned data:** switch on "Clean up" on the third bar and the card "Cleanup rules" opens with **All orphaned data** switched on. You can also keep entities that still had data in the last 30 days or appear on a dashboard. The total shows how many go. "View and pick" lists every entity to pick single ones. Data used by the Energy dashboard is never offered. Entities you deliberately keep are remembered.
 
 ### Apply the way that fits
 
@@ -42,7 +42,7 @@ Before anything is deleted, Keepwise checks the free space on your disk: for a b
 
 ### And also
 
-- **Clean up every night** (04:30, in the ⋯ menu): applies your settings. As soon as anything differs from Home Assistant's defaults (10 days of full detail, long-term forever, no exceptions), it is required and stays on. At night Keepwise only deletes; the file is shrunk only when you choose it with Apply. The ⋯ menu also has "Discard changes" and "Set to Home Assistant defaults" (takes effect with Apply).
+- **Clean up every night** (04:30, switch at the top right, next to how the last night went): applies your settings. As soon as anything differs from Home Assistant's defaults (10 days of full detail, long-term forever, no exceptions), it is required and stays on. At night Keepwise only deletes; the file is shrunk only when you choose it with Apply. The ⋯ menu also has "Discard changes" and "Set to Home Assistant defaults" (takes effect with Apply).
 - **Scanning:** while Keepwise scans the database (on the first start or with "Scan again"), the page shows the progress and some cards about where the data comes from. Home Assistant sends a notification when the scan is done. The ⋯ menu has the database details, "Scan again", the documentation and the version.
 - Follows Home Assistant's light and dark theme and works on phones. Keepwise adds its own icon to the sidebar.
 

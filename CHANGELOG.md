@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.16.0
+
+- "Clean up every night" left the ⋯ menu. The switch now sits at the top right, above the first card, so you can see whether it is on. When your settings need it, it stays on with a lock; tap it to see why.
+- Next to it, the last nightly cleanup shows a green check mark and "successful", or a red cross and "failed" with the reason, plus "Show log".
+- The card "What to clean up" is now called "Cleanup rules". The Exceptions card has a blue and a pink dot, like the yellow one of the other card.
+- The gray part of the ring explains itself: point at it for a tooltip, or read the ? next to "Your database". It is free space inside the file. New data fills it first, so it comes back after every nightly cleanup.
+- Look "Home Assistant": cards have the same thin outline as Home Assistant's own cards.
+- After a failed cleanup, Keepwise scans the database again, so the page shows what was deleted before the failure.
+
 ## 0.15.2
 
 - Fix: `keepwise_recorder.yaml` could still say "This file is managed by the GUI Recorder integration. Manual edits will be overwritten." That comment came from GUI Recorder's file when Keepwise took over its settings. Keepwise now leaves out such comments of other apps when it takes over, and removes them from an existing file the next time it writes `purge_keep_days`. Your own comments stay.

@@ -3,7 +3,7 @@ export const TRANSLATIONS = {
  "en": {
   "app.tagline": "Keep your Home Assistant database small without losing the history you need.",
   "ring.title": "Your database",
-  "help.db": "Home Assistant stores every sensor value and every state change in this database. History graphs, statistics and the Energy dashboard read from it.\n\nThe more devices you have and the more often they report, the faster it grows.",
+  "help.db": "Home Assistant stores every sensor value and every state change in this database. History graphs, statistics and the Energy dashboard read from it.\n\nThe more devices you have and the more often they report, the faster it grows.\n\nGray is free space inside the file: room that deleting left behind. New data fills it first, so it comes back after every nightly cleanup. Shrinking gives it back to your disk. That pays off once, after a big cleanup.",
   "exc.empty_full": "full detail",
   "exc.empty_long": "long-term statistics",
   "list.to_delete": "{count} to clean up",
@@ -109,7 +109,7 @@ export const TRANSLATIONS = {
   "kind.device_n": "Device · {count}",
   "kind.area": "Area",
   "kind.label": "Label",
-  "left.title": "What to clean up",
+  "left.title": "Cleanup rules",
   "left.clean_next": "Clean up with next save",
   "left.keep_if": "Keep if",
   "left.recent": "Newer than 30 days",
@@ -145,9 +145,9 @@ export const TRANSLATIONS = {
   "night.required": "Required for your settings",
   "night.next": "Next: {time}",
   "night.ha": "Home Assistant cleans up itself",
-  "night.status": "Last nightly cleanup: {when}",
-  "night.status_ok": "Done",
-  "night.status_bad": "Failed: {error}",
+  "night.status": "{result} · {when}",
+  "night.status_ok": "Last nightly cleanup successful",
+  "night.status_bad": "Last nightly cleanup failed: {error}",
   "lock.dialog": "Why this stays on",
   "lock.title": "Your settings need this",
   "lock.text": "{why} Home Assistant doesn't know about that. Keepwise takes over its cleanup and applies your settings every night.",
@@ -482,7 +482,9 @@ export const TRANSLATIONS = {
   "win.now_delete": "Deleting orphaned data",
   "win.now_cleanup": "Deleting older history",
   "win.now_longer": "Applying your durations",
-  "win.now_shrink": "Shrinking database"
+  "win.now_shrink": "Shrinking database",
+  "list.title": "What to clean up",
+  "ring.free_tip": "Free space inside the file. Deleting old data leaves room in the file, and new data fills it first, so the file stays about the same size. Shrinking only pays off once, after a big cleanup."
  },
  "de": {
   "app.tagline": "",
@@ -966,6 +968,8 @@ export const TRANSLATIONS = {
   "win.now_delete": "",
   "win.now_cleanup": "",
   "win.now_longer": "",
-  "win.now_shrink": ""
+  "win.now_shrink": "",
+  "list.title": "",
+  "ring.free_tip": ""
  }
 };
